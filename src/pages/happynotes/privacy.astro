@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const title = 'HappyNotes Privacy Policy';
+const description = 'How HappyNotes handles account, note, sync, and diagnostic data.';
+const contactEmail = 'dev@shukelabs.com';
+const lastUpdated = '7 December 2026';
+---
+
+<BaseLayout title={title} description={description}>
+  <Nav />
+  <main class="flex-1">
+    <article class="mx-auto max-w-3xl px-6 pt-6 pb-12">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink">隐私政策</h1>
+      <p class="mt-2 text-sm text-muted">Last updated: {lastUpdated}</p>
+      <div class="prose mt-8">
+        <section lang="zh">
+          <p>
+            本隐私政策适用于 HappyNotes 的 Android 与 Web 应用及其 API。我们只为提供、维护和保护 HappyNotes 处理下列信息；不出售个人信息，也不在应用中加入广告、第三方分析或崩溃分析 SDK。
+          </p>
+
+          <h2>我们处理哪些信息</h2>
+          <ul>
+            <li>
+              <strong>账户和登录：</strong>用户名、电子邮件地址、头像地址、账户创建时间、验证状态，以及密码登录所需的认证信息。Google 登录是可选的；若你选择它，我们会收到用于关联 HappyNotes 账户的 Google 登录标识。
+            </li>
+            <li>
+              <strong>笔记：</strong>笔记正文、Markdown 设置、标签、创建/修改/删除时间、公开或私密状态，以及用于记录同步结果的第三方帖子或消息编号。公开笔记可以被公开读取；私密笔记只通过需要登录的功能提供。
+            </li>
+            <li>
+              <strong>图片：</strong>你主动上传的图片会交给 HappyNotes 的图片上传服务处理，并生成图片链接。图片链接始终是公开 URL，与笔记是否设为私密无关；请勿上传你不愿公开的图片。
+            </li>
+            <li>
+              <strong>关联服务设置：</strong>只有在你主动关联账户并启用同步时，HappyNotes 才会处理 Telegram、Mastodon、饭否或 Ember 的账户设置、授权信息和同步目标。
+            </li>
+            <li>
+              <strong>搜索数据：</strong>若部署启用了语义搜索，笔记文本会送到我们自托管的 embedding 模型，生成用于搜索的向量，并留在我们控制的搜索基础设施中。笔记文本不会发送给第三方 AI 服务；语义搜索也可能被关闭，此时使用关键词搜索。
+            </li>
+            <li>
+              <strong>诊断信息：</strong>应用和 API 会发送运行诊断到我们在新西兰家庭服务器上自托管的 Seq。应用日志可能带有日志消息、错误、堆栈、应用版本、平台和构建模式；API 还记录客户端平台、版本、构建号、请求方法、路径和响应状态。
+            </li>
+            <li>
+              <strong>设备上的数据：</strong>应用可能在你的设备上保存登录令牌、设置和用于快速显示的笔记缓存。它们属于应用本地数据，不是额外的服务器账户记录。
+            </li>
+            <li>
+              <strong>订阅（如已启用）：</strong>Apple 或 Google Play 会处理购买；HappyNotes 只用商店返回的信息验证权益，并保存购买身份的哈希，不保存原始购买令牌。
+            </li>
+          </ul>
+
+          <h2>我们如何使用这些信息</h2>
+          <p>
+            我们使用这些信息来创建和验证账户、保存和显示笔记、提供标签与搜索、生成公开笔记链接、执行你选择的同步、验证订阅权益、排查故障、维护服务，以及从备份恢复服务。只有在你关联相应账户并开启同步后，笔记才会发送到 Telegram、Mastodon、饭否或 Ember。
+          </p>
+
+          <h2>公开笔记和第三方服务</h2>
+          <p>
+            公开笔记会出现在 HappyNotes 的公开笔记列表中，也可由拥有链接的人读取。将笔记同步或发布到第三方服务后，副本受该服务自己的隐私政策和保留规则约束；删除 HappyNotes 账户不会自动删除已经发布到这些服务的副本。
+          </p>
+          <p>
+            HappyNotes API 运行在 RackNerd VPS 上并位于 Cloudflare 后方。图片上传和图片托管使用 Azure SS3 环境。Cloudflare、RackNerd、Azure、Google、Apple 以及你选择连接的同步服务，可能按各自的服务条款处理为提供服务所需的技术数据。
+          </p>
+
+          <h2>存储地点和保留期限</h2>
+          <p>
+            API 数据库的每日转储保留 30 天：副本存放在悉尼的 Oracle Cloud 主机以及新西兰的家庭服务器。Seq 诊断存放在新西兰家庭服务器。我们不会在本页为运行日志承诺一个未经确认的固定保留期限；第三方服务上的公开副本按其规则保留。
+          </p>
+
+          <h2>删除账户</h2>
+          <!-- Account deletion implementation tracked by SHUKE-LABS/HappyNotes.Api#141 (not yet shipped). -->
+          <p>
+            你可以在应用内删除账户。确认后，账户及其所有笔记会立即删除；数据库备份中的副本会在最多 30 天内随备份到期而消失。已经发布到 Telegram、Mastodon、饭否或 Ember 等服务的副本，需要你按照相应服务的功能另行删除。
+          </p>
+
+          <h2>儿童</h2>
+          <p>HappyNotes 不面向 13 岁以下儿童。我们不会有意邀请 13 岁以下儿童注册或使用本服务。</p>
+
+          <h2>联系我们</h2>
+          <p>
+            如对隐私有疑问，请通过<a href={`mailto:${contactEmail}`}>电子邮件联系我们</a>：{contactEmail}。
+          </p>
+        </section>
+
+        <section lang="en">
+          <h2>Privacy policy</h2>
+
+          <p>
+            This policy covers the HappyNotes Android and web apps and their API. We process the information below to provide, maintain, and protect HappyNotes. We do not sell personal information, and the app contains no advertising, third-party analytics, or crash-reporting SDK.
+          </p>
+
+          <h2>What we process</h2>
+          <ul>
+            <li>
+              <strong>Account and sign-in data:</strong> username, email address, avatar URL, account creation time, verification status, and the authentication data needed for password sign-in. Google sign-in is optional; if you choose it, we receive the Google sign-in identifier used to link your HappyNotes account.
+            </li>
+            <li>
+              <strong>Notes:</strong> note content, Markdown setting, tags, created/updated/deleted times, public or private status, and third-party post or message IDs used to track sync results. Public notes can be read publicly; private notes are served only through authenticated features.
+            </li>
+            <li>
+              <strong>Images:</strong> images that you choose to upload are processed by HappyNotes's image uploader and produce image URLs. Image URLs are always public, regardless of the note's visibility; do not upload an image you would not want to publish.
+            </li>
+            <li>
+              <strong>Linked-service settings:</strong> only when you link an account and enable sync, HappyNotes processes account settings, authorization data, and destinations for Telegram, Mastodon, Fanfou, or Ember.
+            </li>
+            <li>
+              <strong>Search data:</strong> when semantic search is enabled in the deployment, note text is sent to our self-hosted embedding model to produce search vectors, which remain in infrastructure we control. Note text is not sent to a third-party AI service. Semantic search may be disabled, in which case keyword search is used.
+            </li>
+            <li>
+              <strong>Diagnostics:</strong> the app and API send operational diagnostics to our self-hosted Seq on a home server in New Zealand. App logs may contain log messages, errors, stack traces, app version, platform, and build mode; API logs also record client platform, version, build number, request method, path, and response status.
+            </li>
+            <li>
+              <strong>On-device data:</strong> the app may store an access token, settings, and a note cache on your device for session and display purposes. This is local app data, not a separate server-side account record.
+            </li>
+            <li>
+              <strong>Subscriptions, if enabled:</strong> Apple or Google Play processes purchases. HappyNotes uses the store response to verify entitlement and stores a hash of the purchase identity, not the raw purchase token.
+            </li>
+          </ul>
+
+          <h2>How we use it</h2>
+          <p>
+            We use this information to create and authenticate accounts, store and display notes, provide tags and search, create public note links, perform the syncs you choose, verify subscription entitlements, troubleshoot, operate the service, and restore it from backups. Notes are sent to Telegram, Mastodon, Fanfou, or Ember only after you link the relevant account and enable sync.
+          </p>
+
+          <h2>Public notes and third parties</h2>
+          <p>
+            Public notes appear in HappyNotes's public notes listing and can also be read by anyone who has the link. Once a note is synced or posted to a third-party service, the copy is governed by that service's own privacy policy and retention rules; deleting your HappyNotes account does not automatically delete copies already posted there.
+          </p>
+          <p>
+            The HappyNotes API runs on a RackNerd VPS behind Cloudflare. Image upload and image hosting use the Azure SS3 environment. Cloudflare, RackNerd, Azure, Google, Apple, and any sync service you connect may process the technical data needed to provide their services under their own terms.
+          </p>
+
+          <h2>Locations and retention</h2>
+          <p>
+            Daily database dumps are kept for 30 days. Copies are stored on an Oracle Cloud host in Sydney and on a home server in New Zealand. Seq diagnostics are stored on the New Zealand home server. We do not promise a fixed log-retention period here that is not established by the current operations configuration; public copies on third-party services follow their rules.
+          </p>
+
+          <h2>Account deletion</h2>
+          <!-- Account deletion implementation tracked by SHUKE-LABS/HappyNotes.Api#141 (not yet shipped). -->
+          <p>
+            You can delete your account in the app. After confirmation, the account and all of its notes are deleted immediately; copies in database backups expire as those backups age out, within 30 days. Copies already posted to Telegram, Mastodon, Fanfou, Ember, or another connected service must be deleted through that service.
+          </p>
+
+          <h2>Children</h2>
+          <p>HappyNotes is not directed to children under 13. We do not knowingly invite children under 13 to register for or use the service.</p>
+
+          <h2>Contact</h2>
+          <p>
+            For privacy questions, contact us by <a href={`mailto:${contactEmail}`}>email</a> at {contactEmail}.
+          </p>
+        </section>
+      </div>
+    </article>
+  </main>
+  <Footer />
+</BaseLayout>

@@ -35,6 +35,10 @@ The free versions have too many limits. The paid versions lock your notes behind
 - Telegram: sync all notes, or filter by visibility or tag, to any channel you own
 - Mastodon: publish public notes as toots; notes over 500 characters become long images automatically
 
+## Privacy
+
+See the [HappyNotes privacy policy](/happynotes/privacy).
+
 ## See it in action
 
 [![HappyNotes notes timeline showing three dated demo notes with inline tags](/images/products/happynotes-timeline.jpg)](/images/products/happynotes-timeline.jpg)
