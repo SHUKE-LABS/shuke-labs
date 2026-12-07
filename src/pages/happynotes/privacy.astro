@@ -18,13 +18,13 @@ const lastUpdated = '7 December 2026';
       <div class="prose mt-8">
         <section lang="zh">
           <p>
-            本隐私政策适用于 HappyNotes 的 Android 与 Web 应用及其 API。我们只为提供、维护和保护 HappyNotes 处理下列信息；不出售个人信息，也不在应用中加入广告、第三方分析或崩溃分析 SDK。
+            本隐私政策适用于 HappyNotes 的 Android、iOS 与 Web 应用及其 API。我们只为提供、维护和保护 HappyNotes 处理下列信息；不出售个人信息，也不在应用中加入广告、第三方分析或崩溃分析 SDK。
           </p>
 
           <h2>我们处理哪些信息</h2>
           <ul>
             <li>
-              <strong>账户和登录：</strong>用户名、电子邮件地址、头像地址、账户创建时间、验证状态，以及密码登录所需的认证信息。Google 登录是可选的；若你选择它，我们会收到用于关联 HappyNotes 账户的 Google 登录标识。
+              <strong>账户和登录：</strong>用户名、电子邮件地址、头像地址、账户创建时间、验证状态，以及密码登录所需的认证信息。头像可能是由电子邮件哈希生成的 Gravatar 图片；加载图片时，Gravatar（Automattic）可能按其政策收到该哈希和查看者的 IP 地址。Google 登录是可选的；若你选择它，我们会收到 Google 账户标识、电子邮件地址及 Google 是否已验证该邮箱，并用它们创建或关联 HappyNotes 账户。
             </li>
             <li>
               <strong>笔记：</strong>笔记正文、Markdown 设置、标签、创建/修改/删除时间、公开或私密状态，以及用于记录同步结果的第三方帖子或消息编号。公开笔记可以被公开读取；私密笔记只通过需要登录的功能提供。
@@ -45,6 +45,9 @@ const lastUpdated = '7 December 2026';
               <strong>设备上的数据：</strong>应用可能在你的设备上保存登录令牌、设置和用于快速显示的笔记缓存。它们属于应用本地数据，不是额外的服务器账户记录。
             </li>
             <li>
+              <strong>API 密钥：</strong>如果你创建 API 密钥，HappyNotes 会保存其名称、前缀、密钥的 SHA-256 哈希，以及创建、最后使用和撤销时间；完整密钥只在创建时返回。
+            </li>
+            <li>
               <strong>订阅（如已启用）：</strong>Apple 或 Google Play 会处理购买；HappyNotes 只用商店返回的信息验证权益，并保存购买身份的哈希，不保存原始购买令牌。
             </li>
           </ul>
@@ -59,7 +62,7 @@ const lastUpdated = '7 December 2026';
             公开笔记会出现在 HappyNotes 的公开笔记列表中，也可由拥有链接的人读取。将笔记同步或发布到第三方服务后，副本受该服务自己的隐私政策和保留规则约束；删除 HappyNotes 账户不会自动删除已经发布到这些服务的副本。
           </p>
           <p>
-            HappyNotes API 运行在 RackNerd VPS 上并位于 Cloudflare 后方。图片上传和图片托管使用 Azure SS3 环境。Cloudflare、RackNerd、Azure、Google、Apple 以及你选择连接的同步服务，可能按各自的服务条款处理为提供服务所需的技术数据。
+            HappyNotes API 运行在 RackNerd VPS 上并位于 Cloudflare 后方。图片上传和图片托管使用 Microsoft Azure。Cloudflare、RackNerd、Microsoft Azure、Gravatar（Automattic）、Google、Apple 以及你选择连接的同步服务，可能按各自的服务条款处理为提供服务所需的技术数据。
           </p>
 
           <h2>存储地点和保留期限</h2>
@@ -68,7 +71,7 @@ const lastUpdated = '7 December 2026';
           </p>
 
           <h2>删除账户</h2>
-          <!-- Account deletion implementation tracked by SHUKE-LABS/HappyNotes.Api#141 (not yet shipped). -->
+          <!-- Account deletion implementation tracked by SHUKE-LABS/HappyNotes.Api#141 (closed; confirm it is in the released app). -->
           <p>
             你可以在应用内删除账户。确认后，账户及其所有笔记会立即删除；数据库备份中的副本会在最多 30 天内随备份到期而消失。已经发布到 Telegram、Mastodon、饭否或 Ember 等服务的副本，需要你按照相应服务的功能另行删除。
           </p>
@@ -86,13 +89,13 @@ const lastUpdated = '7 December 2026';
           <h2>Privacy policy</h2>
 
           <p>
-            This policy covers the HappyNotes Android and web apps and their API. We process the information below to provide, maintain, and protect HappyNotes. We do not sell personal information, and the app contains no advertising, third-party analytics, or crash-reporting SDK.
+            This policy covers the HappyNotes Android, iOS, and web apps and their API. We process the information below to provide, maintain, and protect HappyNotes. We do not sell personal information, and the app contains no advertising, third-party analytics, or crash-reporting SDK.
           </p>
 
           <h2>What we process</h2>
           <ul>
             <li>
-              <strong>Account and sign-in data:</strong> username, email address, avatar URL, account creation time, verification status, and the authentication data needed for password sign-in. Google sign-in is optional; if you choose it, we receive the Google sign-in identifier used to link your HappyNotes account.
+              <strong>Account and sign-in data:</strong> username, email address, avatar URL, account creation time, verification status, and the authentication data needed for password sign-in. The avatar may be a Gravatar image built from a hash of your email; when the image loads, Gravatar (Automattic) may receive that hash and the viewer's IP under its own policy. Google sign-in is optional; if you choose it, we receive your Google account identifier, email address, and whether Google has verified it, and use them to create or link your HappyNotes account.
             </li>
             <li>
               <strong>Notes:</strong> note content, Markdown setting, tags, created/updated/deleted times, public or private status, and third-party post or message IDs used to track sync results. Public notes can be read publicly; private notes are served only through authenticated features.
@@ -113,6 +116,9 @@ const lastUpdated = '7 December 2026';
               <strong>On-device data:</strong> the app may store an access token, settings, and a note cache on your device for session and display purposes. This is local app data, not a separate server-side account record.
             </li>
             <li>
+              <strong>API keys:</strong> if you create one, HappyNotes stores its name, prefix, a SHA-256 hash of the key, and created, last-used, and revoked timestamps; the full key is returned only when it is created.
+            </li>
+            <li>
               <strong>Subscriptions, if enabled:</strong> Apple or Google Play processes purchases. HappyNotes uses the store response to verify entitlement and stores a hash of the purchase identity, not the raw purchase token.
             </li>
           </ul>
@@ -127,7 +133,7 @@ const lastUpdated = '7 December 2026';
             Public notes appear in HappyNotes's public notes listing and can also be read by anyone who has the link. Once a note is synced or posted to a third-party service, the copy is governed by that service's own privacy policy and retention rules; deleting your HappyNotes account does not automatically delete copies already posted there.
           </p>
           <p>
-            The HappyNotes API runs on a RackNerd VPS behind Cloudflare. Image upload and image hosting use the Azure SS3 environment. Cloudflare, RackNerd, Azure, Google, Apple, and any sync service you connect may process the technical data needed to provide their services under their own terms.
+            The HappyNotes API runs on a RackNerd VPS behind Cloudflare. Image upload and image hosting use Microsoft Azure. Cloudflare, RackNerd, Microsoft Azure, Gravatar (Automattic), Google, Apple, and any sync service you connect may process the technical data needed to provide their services under their own terms.
           </p>
 
           <h2>Locations and retention</h2>
@@ -136,7 +142,7 @@ const lastUpdated = '7 December 2026';
           </p>
 
           <h2>Account deletion</h2>
-          <!-- Account deletion implementation tracked by SHUKE-LABS/HappyNotes.Api#141 (not yet shipped). -->
+          <!-- Account deletion implementation tracked by SHUKE-LABS/HappyNotes.Api#141 (closed; confirm it is in the released app). -->
           <p>
             You can delete your account in the app. After confirmation, the account and all of its notes are deleted immediately; copies in database backups expire as those backups age out, within 30 days. Copies already posted to Telegram, Mastodon, Fanfou, Ember, or another connected service must be deleted through that service.
           </p>
