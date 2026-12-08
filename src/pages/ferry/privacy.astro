@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+
+const title = 'Ferry Privacy Policy';
+const description = 'How Ferry handles server profiles, test requests, and local event data.';
+const contactEmail = 'dev@shukelabs.com';
+const lastUpdated = '8 December 2026';
+---
+
+<BaseLayout title={title} description={description}>
+  <Nav />
+  <main class="flex-1">
+    <article class="mx-auto max-w-3xl px-6 pt-6 pb-12">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink">隐私政策</h1>
+      <p class="mt-2 text-sm text-muted">Last updated: {lastUpdated}</p>
+      <div class="prose mt-8">
+        <section lang="zh">
+          <p>
+            Ferry 是一款 iOS VPN 客户端。本政策说明 Ferry 如何处理数据。
+          </p>
+
+          <p>
+            服务器配置文件和本地事件日志仅保留在你的设备上。当你添加或测试服务器时，Ferry 会通过你选择的服务器向测试端点发送一个小型测试请求，并仅在本地记录端点、协议、耗时和结果。
+          </p>
+
+          <p>
+            Ferry 不收集凭据或浏览负载，默认不上传诊断信息。SHUKE LABS 不会出于任何目的向第三方出售、使用或披露用户数据。
+          </p>
+
+          <p>
+            如有隐私问题，请通过<a href={`mailto:${contactEmail}`}>电子邮件联系维护者</a>：{contactEmail}。
+          </p>
+        </section>
+
+        <section lang="en">
+          <h2>Privacy policy</h2>
+
+          <p>
+            Ferry is an iOS VPN client. This policy explains how Ferry handles data.
+          </p>
+
+          <p>
+            Server profiles and the local event log stay on your device. When you add or test a server, Ferry sends a small test request through the selected server to a test endpoint, and records the endpoint, protocol, timing, and result locally.
+          </p>
+
+          <p>
+            Ferry does not collect credentials or browsing payloads, and it does not upload diagnostics by default. SHUKE LABS does not sell, use or disclose user data to third parties for any purpose.
+          </p>
+
+          <p>
+            For privacy questions, contact the maintainer through <a href={`mailto:${contactEmail}`}>email</a> at {contactEmail}.
+          </p>
+        </section>
+      </div>
+    </article>
+  </main>
+  <Footer />
+</BaseLayout>
