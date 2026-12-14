@@ -16,7 +16,7 @@ crons = ["0 * * * *"]
 [[d1_databases]]
 binding = "DB"
 database_name = "shukelabs-comments"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "51589c34-94bb-4346-b377-b9c957f8561d"
 
 # Secrets are provisioned with wrangler, never committed here:
 #   TURNSTILE_SECRET  server-side secret paired with the site's public key
