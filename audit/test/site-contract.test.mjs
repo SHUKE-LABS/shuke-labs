@@ -131,6 +131,13 @@ test('Ferry pages carry the generic comments form, other products stay opted out
     assert.match(html, /data-slug="ferry"/);
     assert.match(html, /cf-turnstile/);
     assert.match(html, /maxlength="2000"/);
+
+    const commentsScript = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)]
+      .map(([, script]) => script)
+      .find((script) => script.includes('[data-comments]'));
+    assert.ok(commentsScript, 'comments client module found');
+    assert.match(commentsScript, /textContent/);
+    assert.doesNotMatch(commentsScript, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
   }
   assert.doesNotMatch(read('products', 'happynotes', 'index.html'), /data-comments/);
 });
