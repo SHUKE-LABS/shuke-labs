@@ -10,10 +10,15 @@ export const LIKE_ENDPOINT = 'https://like.shukelabs.com';
 // See docs/idea-intake.md and the worker-ideas/ directory.
 export const IDEAS_ENDPOINT = 'https://ideas.shukelabs.com';
 
-// Public Cloudflare Turnstile site key for the idea form. Public by design (it
-// ships in the page); the matching secret lives only in the Worker. Replace
-// this placeholder with the real key once Turnstile is provisioned (see
-// worker-ideas/README.md), then flip IDEA_SUBMISSION_ENABLED to reveal the form.
+// Base URL of the generic product-comments Worker. The component passes the
+// product slug separately, so Ferry and future product pages share one API and
+// one D1 store. See worker-comments/README.md.
+export const COMMENTS_ENDPOINT = 'https://comments.shukelabs.com';
+
+// Public Cloudflare Turnstile site key shared by the idea and comments forms.
+// Public by design (it ships in the page); the matching secret lives only in
+// the relevant Worker. See worker-ideas/README.md and
+// worker-comments/README.md.
 export const TURNSTILE_SITE_KEY = '0x4AAAAAAD7iom2Bux_HyhLA';
 
 // Feature flag for the public idea-submission form. Stays false until the

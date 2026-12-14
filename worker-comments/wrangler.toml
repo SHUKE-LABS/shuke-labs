@@ -1,0 +1,23 @@
+# Standalone product-comments Worker. It is independent from the like and
+# idea-intake Workers; each has its own D1, secrets and failure boundary.
+name = "shukelabs-comments"
+main = "src/index.js"
+compatibility_date = "2026-07-01"
+
+routes = [
+  { pattern = "comments.shukelabs.com", custom_domain = true },
+]
+
+[triggers]
+# Run hourly; a row is retained until its 30-day expiry and removed on the
+# first tick at or after that timestamp.
+crons = ["0 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "shukelabs-comments"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# Secrets are provisioned with wrangler, never committed here:
+#   TURNSTILE_SECRET  server-side secret paired with the site's public key
+#   INTERNAL_SECRET    bearer secret for the moderator API

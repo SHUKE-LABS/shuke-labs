@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
+import Comments from '../../components/Comments.astro';
 
 export async function getStaticPaths() {
   // my-ai-team has its own marketing site (mat.shukelabs.com); its card links
@@ -57,6 +58,8 @@ const { Content } = await render(product);
       <div class="prose mt-8">
         <Content />
       </div>
+
+      {product.data.comments && <Comments slug={product.id} />}
 
       {/* Rewind has no standalone SKU yet; its monetization needs a follow-up decision. */}
     </article>
