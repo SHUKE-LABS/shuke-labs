@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS comments (
   slug         TEXT NOT NULL,
   created_at   TEXT NOT NULL,
   display_name TEXT NOT NULL DEFAULT '',
+  app_version  TEXT,
   body         TEXT NOT NULL,
   handled_at   TEXT,
   issue_url    TEXT,

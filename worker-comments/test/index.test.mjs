@@ -92,6 +92,7 @@ class FakeD1 {
             slug: row.slug,
             created_at: row.created_at,
             display_name: row.display_name,
+            app_version: row.app_version ?? null,
             body: row.body,
           })),
       };
@@ -128,12 +129,13 @@ class FakeD1 {
 
   run(sql, values) {
     if (sql.startsWith('INSERT INTO comments')) {
-      const [id, slug, createdAt, displayName, body] = values;
+      const [id, slug, createdAt, displayName, appVersion, body] = values;
       this.comments.set(id, {
         id,
         slug,
         created_at: createdAt,
         display_name: displayName,
+        app_version: appVersion,
         body,
         handled_at: null,
         issue_url: null,
@@ -251,7 +253,13 @@ async function withTurnstile(success, callback) {
   }
 }
 
-async function postComment(env, slug = 'ferry', ip = '203.0.113.4', body = 'A useful comment') {
+async function postComment(env, slug = 'ferry', ip = '203.0.113.4', body = 'A useful comment', appVersion) {
+  const payload = {
+    body,
+    displayName: '<reader>',
+    ...(appVersion === undefined ? {} : { appVersion }),
+    turnstileToken: 'one-use-token',
+  };
   return worker.fetch(
     makeRequest(`/comments/${slug}`, {
       method: 'POST',
@@ -260,7 +268,7 @@ async function postComment(env, slug = 'ferry', ip = '203.0.113.4', body = 'A us
         'Content-Type': 'application/json',
         'CF-Connecting-IP': ip,
       },
-      body: JSON.stringify({ body, displayName: '<reader>', turnstileToken: 'one-use-token' }),
+      body: JSON.stringify(payload),
     }),
     env,
   );
@@ -269,19 +277,56 @@ async function postComment(env, slug = 'ferry', ip = '203.0.113.4', body = 'A us
 test('a successful submit is immediately public and isolated by slug', async () => {
   const env = environment();
   const result = await withTurnstile(true, async (getCalls) => {
-    const response = await postComment(env, 'ferry');
+    const response = await postComment(env, 'ferry', '203.0.113.4', 'A useful comment', '  Ferry 1.2.3 (45)  ');
     assert.equal(response.status, 201);
     assert.equal(getCalls(), 1);
     return jsonResponse(response);
   });
   assert.equal(result.status, 'published');
+  assert.equal([...env.DB.comments.values()][0].app_version, 'Ferry 1.2.3 (45)');
 
   const ferry = await worker.fetch(makeRequest('/comments/ferry'), env);
   const ferryBody = await jsonResponse(ferry);
   assert.deepEqual(ferryBody.comments.map((comment) => comment.body), ['A useful comment']);
+  assert.equal(Object.hasOwn(ferryBody.comments[0], 'appVersion'), false);
+  assert.equal(Object.hasOwn(ferryBody.comments[0], 'app_version'), false);
   const other = await worker.fetch(makeRequest('/comments/happynotes'), env);
   assert.deepEqual((await jsonResponse(other)).comments, []);
   assert.doesNotMatch(JSON.stringify(ferryBody), /ip_hash|handled_at|deleted_at|deleted_reason/);
+});
+
+test('empty or missing version stays compatible and overlong version is rejected', async () => {
+  const env = environment();
+  await withTurnstile(true, async () => {
+    const empty = await postComment(env, 'ferry', '203.0.113.6', 'No version', '   ');
+    assert.equal(empty.status, 201);
+    const tooLong = await postComment(env, 'ferry', '203.0.113.7', 'Too long', 'v'.repeat(81));
+    assert.equal(tooLong.status, 400);
+  });
+  assert.equal(env.DB.comments.size, 1);
+  assert.equal([...env.DB.comments.values()][0].app_version, null);
+});
+
+test('moderation returns version context and treats old rows as not provided', async () => {
+  const env = environment();
+  await withTurnstile(true, async () => {
+    assert.equal((await postComment(env, 'ferry', '192.0.2.3', 'Versioned', '1.0.0 (7)')).status, 201);
+  });
+  env.DB.comments.set('legacy', {
+    id: 'legacy', slug: 'ferry', created_at: '2026-01-01T00:00:00.000Z',
+    display_name: '', body: 'Legacy row', handled_at: null, issue_url: null,
+    deleted_at: null, deleted_reason: null,
+  });
+
+  const listing = await worker.fetch(makeRequest('/internal/moderation', { headers: authHeaders() }), env);
+  const listingBody = await jsonResponse(listing);
+  assert.equal(listingBody.unhandled.find((comment) => comment.body === 'Versioned').appVersion, '1.0.0 (7)');
+  assert.equal(listingBody.unhandled.find((comment) => comment.body === 'Legacy row').appVersion, null);
+
+  const audit = await worker.fetch(makeRequest('/audit'), env);
+  const auditSource = await audit.text();
+  assert.match(auditSource, /App version\/build:/);
+  assert.match(auditSource, /Not provided/);
 });
 
 test('Turnstile failure stores nothing and the fourth fixed-hour submit is rejected', async () => {

@@ -6,7 +6,7 @@ import Footer from '../components/Footer.astro';
 const title = 'Privacy Policy';
 const description = 'How SHUKE Labs handles information on this website, including product comments.';
 const contactEmail = 'contact@shukelabs.com';
-const lastUpdated = '14 December 2026';
+const lastUpdated = '15 December 2026';
 ---
 
 <BaseLayout title={title} description={description}>
@@ -25,7 +25,10 @@ const lastUpdated = '14 December 2026';
         <p>
           The site has no analytics or cookies. If you submit a product comment, our comments
           Worker stores the comment text, your optional display name, the product slug, and
-          timestamps so the comment can be shown publicly. To limit spam, it stores only a salted
+          timestamps so the comment can be shown publicly. On Ferry, you may also provide an
+          optional app version/build value of up to 80 characters for moderator diagnosis; this
+          value is visible only to moderators and is not included in public comment responses.
+          To limit spam, it stores only a salted
           hash of the submitting IP as an hourly rate-limit key; it does not store the raw IP.
           Ordinary comments do not expire. If a comment is removed, it is hidden immediately and
           its text is physically deleted by the hourly cleanup on the first run at or after 30 days
