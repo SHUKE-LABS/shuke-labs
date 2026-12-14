@@ -179,6 +179,18 @@ class FakeD1 {
       return { meta: { changes } };
     }
 
+    if (sql === 'DELETE FROM rate_limits WHERE hour < ?') {
+      let changes = 0;
+      for (const key of this.rates.keys()) {
+        const hour = key.slice(key.indexOf('|') + 1);
+        if (hour < values[0]) {
+          this.rates.delete(key);
+          changes += 1;
+        }
+      }
+      return { meta: { changes } };
+    }
+
     throw new Error(`Unhandled run SQL: ${sql}`);
   }
 
@@ -362,12 +374,16 @@ test('scheduled cleanup physically removes comments and bounded audit copies', a
     expires_at: '2026-02-14T00:00:00.000Z', display_name: '', body: 'fresh',
     handled_at: null, issue_url: null,
   });
+  env.DB.rates.set('ip:expired|2026-01-30T23', 3);
+  env.DB.rates.set('ip:current|2026-02-01T00', 1);
 
   const result = await cleanupExpired(env, new Date('2026-02-01T00:00:00.000Z'));
-  assert.deepEqual(result, { comments: 1, moderation: 1 });
+  assert.deepEqual(result, { comments: 1, moderation: 1, rateLimits: 1 });
   assert.equal(env.DB.comments.has('old'), false);
   assert.equal(env.DB.logs.has('old-deleted'), false);
   assert.equal(env.DB.comments.has('fresh'), true);
+  assert.equal(env.DB.rates.has('ip:expired|2026-01-30T23'), false);
+  assert.equal(env.DB.rates.has('ip:current|2026-02-01T00'), true);
 });
 
 test('audit shell carries no persisted secret and escapes an untrusted record id', async () => {

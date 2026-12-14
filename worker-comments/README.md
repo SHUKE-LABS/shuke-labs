@@ -44,6 +44,9 @@ fields. CORS grants browser reads to `https://shukelabs.com` and
   Cron (`0 * * * *`) deletes expired comment rows and their moderation records;
   cleanup can therefore happen up to one hour after the 30-day mark. There is
   no read-time expiry filter standing in for physical deletion.
+- Rate-limit rows use fixed UTC-hour buckets and are retained for a 24-hour
+  window. The same hourly Cron deletes buckets older than the cutoff, so
+  physical cleanup can therefore happen up to one hour after the 24-hour mark.
 - A manual deletion record keeps the deleted text only until the original
   comment's expiry. Its stable detail URL is `/audit/deletions/:id`; hand the
   URL and the moderator credential to shuke through the team's private relay,
