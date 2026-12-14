@@ -5,7 +5,7 @@ import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import { readingTime } from '../../lib/readingTime';
 import LikeButton from '../../components/LikeButton.astro';
-import { englishHref, neighbors } from '../../lib/blog';
+import { englishHref, neighbors, versionHref } from '../../lib/blog';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -22,11 +22,7 @@ const navLabels = post.data.lang === 'zh'
 const { title, description, pubDate, lang, tags, author, zhVersion } = post.data;
 const { Content } = await render(post);
 
-// Chinese companion link: pass an absolute URL through; resolve a bare slug to
-// its post route.
-const zhHref = zhVersion
-  ? (/^https?:\/\//.test(zhVersion) ? zhVersion : `/blog/${zhVersion}`)
-  : null;
+const zhHref = zhVersion ? versionHref(zhVersion) : null;
 
 const dateFmt = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
 const byline = author ?? 'SHUKE Labs';

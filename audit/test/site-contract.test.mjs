@@ -5,7 +5,7 @@
 // They are contract checks, not page snapshots — each test pins one AC clause.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -14,6 +14,40 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dist = join(root, 'dist');
 const hasDist = existsSync(dist) && statSync(dist).isDirectory();
 const read = (...p) => readFileSync(join(dist, ...p), 'utf8');
+const blogSource = join(root, 'src', 'content', 'blog');
+
+function frontmatter(source) {
+  return source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+}
+
+function frontmatterValue(source, key) {
+  const value = source.match(new RegExp(`^${key}:\\s*(.+?)\\s*$`, 'm'))?.[1];
+  if (!value) return null;
+  const quoted = value.match(/^(['"])(.*)\1$/);
+  return quoted?.[2] ?? value;
+}
+
+const blogPosts = readdirSync(blogSource, { withFileTypes: true })
+  .filter((entry) => entry.isFile() && entry.name.endsWith('.md'))
+  .map((entry) => {
+    const id = entry.name.slice(0, -'.md'.length);
+    const source = readFileSync(join(blogSource, entry.name), 'utf8');
+    return { id, zhVersion: frontmatterValue(frontmatter(source), 'zhVersion') };
+  });
+
+const localZhPairs = blogPosts
+  .filter(({ zhVersion }) => zhVersion && !/^https?:\/\//.test(zhVersion))
+  .map(({ id, zhVersion }) => ({ parent: id, companion: zhVersion }));
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function languageLinkPattern(href, label) {
+  return new RegExp(
+    `href="${escapeRegex(href)}"[^>]*>[\\s\\S]*?\\[${escapeRegex(label)}\\]`,
+  );
+}
 
 // AC1 — the homepage leads with the company and the in-development Cloud
 // section, and never carries plan pricing or a checkout link.
@@ -100,6 +134,13 @@ test('product schema carries optional site url', () => {
   assert.match(schema, /site:\s*z\.string\(\)\.url\(\)\.optional\(\)/);
 });
 
+// Issue #188 AC1 — the blog schema accepts an explicit English version for
+// Chinese posts that do not have a local companion inferred from zhVersion.
+test('blog schema carries optional enVersion', () => {
+  const schema = readFileSync(join(root, 'src', 'content.config.ts'), 'utf8');
+  assert.match(schema, /enVersion:\s*z\.string\(\)\.optional\(\)/);
+});
+
 test('My AI Team card links to mat.shukelabs.com', { skip: !hasDist && 'dist/ not built' }, () => {
   const html = read('index.html');
   // Several anchors may target the product site (the Cloud section's inline
@@ -174,6 +215,49 @@ test('blog index: posts within each project group are newest first', { skip: !ha
     const dates = [...group.matchAll(/<time datetime="([^"]+)"/g)].map((m) => Date.parse(m[1]));
     for (let i = 1; i < dates.length; i++) {
       assert.ok(dates[i] <= dates[i - 1], `post ${i} (${new Date(dates[i]).toISOString()}) is newer than the one above it`);
+    }
+  }
+});
+
+// Issue #188 AC2 — every local zhVersion pair gets a bidirectional language
+// switcher. The pairs come from source frontmatter so this covers all current
+// and future companions without adding test-only content.
+test('blog language switcher: local zhVersion pairs link in both directions', { skip: !hasDist && 'dist/ not built' }, () => {
+  assert.ok(localZhPairs.length > 0, 'expected at least one local zhVersion pair');
+  for (const { parent, companion } of localZhPairs) {
+    const parentHtml = read('blog', parent, 'index.html');
+    const companionHtml = read('blog', companion, 'index.html');
+    assert.match(
+      parentHtml,
+      languageLinkPattern(`/blog/${companion}`, '中文版'),
+      `${parent} must link to ${companion}`,
+    );
+    assert.match(
+      companionHtml,
+      languageLinkPattern(`/blog/${parent}`, 'English'),
+      `${companion} must link back to ${parent}`,
+    );
+  }
+});
+
+// Issue #188 AC4 — local Chinese companions stay out of every listing surface.
+test('blog listings omit local zhVersion companions', { skip: !hasDist && 'dist/ not built' }, () => {
+  const tagRoot = join(dist, 'blog', 'tags');
+  const tagPages = readdirSync(tagRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => ['blog', 'tags', entry.name, 'index.html']);
+  assert.ok(tagPages.length > 0, 'expected at least one tag page');
+
+  const listingPages = [
+    ['blog', 'index.html'],
+    ...tagPages,
+    ['rss.xml'],
+  ].map((path) => ({ path, html: read(...path) }));
+
+  for (const { companion } of localZhPairs) {
+    const slug = new RegExp(escapeRegex(companion));
+    for (const { path, html } of listingPages) {
+      assert.doesNotMatch(html, slug, `${path.join('/')} must omit ${companion}`);
     }
   }
 });

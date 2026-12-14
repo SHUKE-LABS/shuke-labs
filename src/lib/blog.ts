@@ -6,7 +6,7 @@ type Post = CollectionEntry<'blog'>;
 // companions live off-site and can't be a local post to hide or infer.
 const isSlug = (version: string): boolean => !/^https?:\/\//.test(version);
 
-function versionHref(version: string): string {
+export function versionHref(version: string): string {
   return isSlug(version) ? `/blog/${version}` : version;
 }
 
