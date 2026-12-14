@@ -17,6 +17,7 @@ const MAX_ISSUE_URL_CHARS = 2000;
 const MAX_TURNSTILE_TOKEN_CHARS = 4096;
 const MAX_SUBMISSIONS_PER_HOUR = 3;
 const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+const RATE_LIMIT_RETENTION_MS = 24 * 60 * 60 * 1000;
 
 function corsHeaders(origin) {
   const headers = {
@@ -393,13 +394,16 @@ function auditShell(recordId = '') {
 
 export async function cleanupExpired(env, now = new Date()) {
   const cutoff = now.toISOString();
+  const rateLimitCutoff = hourBucket(new Date(now.getTime() - RATE_LIMIT_RETENTION_MS));
   const results = await env.DB.batch([
     env.DB.prepare('DELETE FROM comments WHERE expires_at <= ?').bind(cutoff),
     env.DB.prepare('DELETE FROM moderation_log WHERE expires_at <= ?').bind(cutoff),
+    env.DB.prepare('DELETE FROM rate_limits WHERE hour < ?').bind(rateLimitCutoff),
   ]);
   return {
     comments: results[0]?.meta?.changes || 0,
     moderation: results[1]?.meta?.changes || 0,
+    rateLimits: results[2]?.meta?.changes || 0,
   };
 }
 
