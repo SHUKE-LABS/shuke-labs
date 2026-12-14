@@ -5,7 +5,7 @@ tagline: "Your servers, your connection."
 weight: 8
 group: "app"
 comments: true
-icon_emoji: "⛴️"
+icon_image: "ferry.svg"
 ---
 
 **Ferry** is an iOS client for user-provided proxy servers. Paste a server link or scan its QR code. Ferry checks whether the server responds, then lets you start or stop an iOS VPN connection. Ferry provides no server service: you bring the server.
