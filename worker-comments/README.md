@@ -29,11 +29,33 @@ fields. CORS grants browser reads to `https://shukelabs.com` and
 `https://beta.shukelabs.com`; an unknown Origin does not receive a CORS grant.
 `POST` requires one of those site Origins.
 
+## Numbered D1 migrations
+
+`schema.sql` is the complete schema for a fresh database. Changes to an already
+provisioned live database use numbered files in `migrations/`, named
+`NNNN_short_description.sql`, and must be applied in order before deploying code
+that depends on them. The `app_version` migration is additive and nullable, so
+old comment rows remain valid:
+
+```bash
+npx wrangler d1 execute shukelabs-comments --remote \
+  --file=./migrations/0001_add_app_version.sql
+```
+
+Apply that file once before deploying the Worker version that writes
+`app_version`; do not use the fresh-database `schema.sql` command as a substitute
+for an already provisioned database.
+
 ## Abuse and retention rules
 
 - Turnstile is verified exactly once before the limiter. The comment body and
   display name are not included in the verification request; only the one-use
   anti-bot token is sent to Cloudflare's verification endpoint.
+- Ferry's optional `appVersion` submission value is trimmed and capped at 80
+  characters. Empty or missing input is stored as `NULL`. The value is
+  user-supplied context for moderator diagnosis, returned only by the
+  authenticated moderation listing and shown in `/audit`; public comment reads
+  never expose it, and the Worker does not infer or collect it automatically.
 - A salted SHA-256 of the client IP is the limiter key. The raw IP is never
   stored. One fixed UTC-hour bucket accepts at most 3 comments. Because this is
   a fixed bucket rather than a rolling window, a boundary can admit up to 6

@@ -4,9 +4,10 @@ import { COMMENTS_ENDPOINT, TURNSTILE_SITE_KEY } from '../config/site';
 interface Props {
   slug: string;
   locale?: 'en' | 'zh';
+  showVersion?: boolean;
 }
 
-const { slug, locale = 'en' } = Astro.props;
+const { slug, locale = 'en', showVersion = false } = Astro.props;
 const copy = locale === 'zh'
   ? {
       heading: '评论',
@@ -18,6 +19,8 @@ const copy = locale === 'zh'
       bodyPlaceholder: '说说你的问题或体验。',
       nameLabel: '昵称（可选）',
       namePlaceholder: '怎么称呼你？',
+      versionLabel: 'App 版本 / 构建号（可选）',
+      versionPlaceholder: '例如：1.4.0（123）',
       submit: '发表评论',
       sending: '正在发送……',
       success: '评论已发布。',
@@ -35,6 +38,8 @@ const copy = locale === 'zh'
       bodyPlaceholder: 'Share a question or your experience.',
       nameLabel: 'Name (optional)',
       namePlaceholder: 'What should we call you?',
+      versionLabel: 'App version / build (optional)',
+      versionPlaceholder: 'e.g. 1.4.0 (123)',
       submit: 'Post comment',
       sending: 'Posting…',
       success: 'Your comment is live.',
@@ -80,6 +85,17 @@ const copy = locale === 'zh'
         placeholder={copy.namePlaceholder}
       />
     </div>
+    {showVersion && (
+      <div class="mt-4">
+        <label for={`comment-version-${slug}`} class="block text-sm font-medium text-ink">{copy.versionLabel}</label>
+        <input
+          id={`comment-version-${slug}`}
+          class="comments-version mt-2 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+          maxlength="80"
+          placeholder={copy.versionPlaceholder}
+        />
+      </div>
+    )}
     <div class="cf-turnstile mt-4" data-sitekey={TURNSTILE_SITE_KEY}></div>
     <button
       type="submit"
@@ -112,6 +128,7 @@ const copy = locale === 'zh'
     const form = root.querySelector<HTMLFormElement>('.comments-form');
     const body = root.querySelector<HTMLTextAreaElement>('.comments-body');
     const name = root.querySelector<HTMLInputElement>('.comments-name');
+    const version = root.querySelector<HTMLInputElement>('.comments-version');
     const button = root.querySelector<HTMLButtonElement>('.comments-submit');
     const result = root.querySelector<HTMLElement>('.comments-result');
     const unavailable = root.querySelector<HTMLElement>('.comments-unavailable');
@@ -193,6 +210,7 @@ const copy = locale === 'zh'
       event.preventDefault();
       const comment = body.value.trim();
       const displayName = name.value.trim();
+      const appVersion = version?.value.trim() ?? '';
       const token = form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')?.value ?? '';
       if (!comment) {
         showResult(locale === 'zh-CN' ? '请先写下评论。' : 'Please write a comment first.', false);
@@ -209,7 +227,12 @@ const copy = locale === 'zh'
         const response = await fetch(`${endpoint}/comments/${encodeURIComponent(slug)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ body: comment, displayName, turnstileToken: token }),
+          body: JSON.stringify({
+            body: comment,
+            displayName,
+            ...(version ? { appVersion } : {}),
+            turnstileToken: token,
+          }),
         });
         const data = (await response.json().catch(() => ({}))) as ErrorResponse;
         if (!response.ok) {

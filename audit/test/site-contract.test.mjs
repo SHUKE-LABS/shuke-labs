@@ -125,20 +125,27 @@ test('ideas page: company scope, form wired to the endpoint', { skip: !hasDist &
 // that has not opted in must not inherit the form just because it uses the
 // shared [slug] route.
 test('Ferry pages carry the generic comments form, other products stay opted out', { skip: !hasDist && 'dist/ not built' }, () => {
-  for (const html of [read('products', 'ferry', 'index.html'), read('ferry', 'index.html')]) {
+  const english = read('products', 'ferry', 'index.html');
+  const chinese = read('ferry', 'index.html');
+  for (const html of [english, chinese]) {
     assert.match(html, /data-comments/);
     assert.match(html, /data-endpoint="https:\/\/comments\.shukelabs\.com"/);
     assert.match(html, /data-slug="ferry"/);
     assert.match(html, /cf-turnstile/);
     assert.match(html, /maxlength="2000"/);
+    assert.match(html, /maxlength="80"/);
+    assert.match(html, /class="comments-version[^\"]*"/);
 
     const commentsScript = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)]
       .map(([, script]) => script)
       .find((script) => script.includes('[data-comments]'));
     assert.ok(commentsScript, 'comments client module found');
     assert.match(commentsScript, /textContent/);
+    assert.match(commentsScript, /appVersion/);
     assert.doesNotMatch(commentsScript, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
   }
+  assert.match(english, /App version \/ build \(optional\)/);
+  assert.match(chinese, /App 版本 \/ 构建号（可选）/);
   assert.doesNotMatch(read('products', 'happynotes', 'index.html'), /data-comments/);
 });
 

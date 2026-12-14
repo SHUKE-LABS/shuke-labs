@@ -12,6 +12,7 @@ const ALLOWED_ORIGINS = new Set([
 
 const MAX_COMMENT_CHARS = 2000;
 const MAX_DISPLAY_NAME_CHARS = 80;
+const MAX_APP_VERSION_CHARS = 80;
 const MAX_DELETE_REASON_CHARS = 500;
 const MAX_ISSUE_URL_CHARS = 2000;
 const MAX_TURNSTILE_TOKEN_CHARS = 4096;
@@ -157,6 +158,7 @@ function moderatorComment(row) {
     id: row.id,
     slug: row.slug,
     displayName: row.display_name,
+    appVersion: row.app_version || null,
     body: row.body,
     createdAt: row.created_at,
     handledAt: row.handled_at || null,
@@ -262,6 +264,7 @@ function auditShell(recordId = '') {
     card.className = 'card';
     card.append(text('div', comment.slug + ' · ' + comment.id, 'meta'));
     card.append(text('div', (comment.displayName || 'Anonymous') + ' · ' + comment.createdAt, 'meta'));
+    card.append(text('div', 'App version/build: ' + (comment.appVersion || 'Not provided'), 'meta'));
     card.append(text('p', comment.body, 'body'));
     if (handled) {
       const link = text('a', comment.issueUrl || 'issue URL missing');
@@ -345,6 +348,7 @@ function auditShell(recordId = '') {
     card.className = 'card';
     card.append(text('div', comment.slug + ' · ' + comment.id, 'meta'));
     card.append(text('div', (comment.displayName || 'Anonymous') + ' · ' + comment.createdAt, 'meta'));
+    card.append(text('div', 'App version/build: ' + (comment.appVersion || 'Not provided'), 'meta'));
     card.append(text('div', comment.deletedReason + ' · removed ' + comment.deletedAt, 'meta'));
     card.append(text('p', comment.body, 'body'));
     return card;
@@ -489,15 +493,15 @@ export default {
       if (!internalAuthorized(request, env)) return json({ error: 'unauthorized' }, 401);
       const [unhandled, handled, removed, deletions] = await Promise.all([
         env.DB.prepare(
-          'SELECT id, slug, created_at, display_name, body FROM comments ' +
+          'SELECT id, slug, created_at, display_name, app_version, body FROM comments ' +
             'WHERE deleted_at IS NULL AND handled_at IS NULL ORDER BY created_at ASC',
         ).all(),
         env.DB.prepare(
-          'SELECT id, slug, created_at, display_name, body, handled_at, issue_url FROM comments ' +
+          'SELECT id, slug, created_at, display_name, app_version, body, handled_at, issue_url FROM comments ' +
             'WHERE deleted_at IS NULL AND handled_at IS NOT NULL ORDER BY handled_at DESC',
         ).all(),
         env.DB.prepare(
-          'SELECT id, slug, created_at, display_name, body, handled_at, issue_url, deleted_at, deleted_reason ' +
+          'SELECT id, slug, created_at, display_name, app_version, body, handled_at, issue_url, deleted_at, deleted_reason ' +
             'FROM comments WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC',
         ).all(),
         env.DB.prepare(
@@ -594,6 +598,7 @@ export default {
         const body = await readJson(request);
         const comment = cleanText(body?.body);
         const displayName = cleanText(body?.displayName);
+        const appVersion = cleanText(body?.appVersion);
         const token = cleanText(body?.turnstileToken);
         if (!comment) {
           return json({ error: 'malformed', message: 'Write a comment before submitting.' }, 400, origin);
@@ -601,9 +606,10 @@ export default {
         if (
           comment.length > MAX_COMMENT_CHARS ||
           displayName.length > MAX_DISPLAY_NAME_CHARS ||
+          appVersion.length > MAX_APP_VERSION_CHARS ||
           token.length > MAX_TURNSTILE_TOKEN_CHARS
         ) {
-          return json({ error: 'malformed', message: 'Comment, display name or anti-bot token is too long.' }, 400, origin);
+          return json({ error: 'malformed', message: 'Comment, display name, app version/build or anti-bot token is too long.' }, 400, origin);
         }
         if (!(await verifyTurnstile(env.TURNSTILE_SECRET, token))) {
           return json({ error: 'spam', message: 'Anti-bot check failed. Please retry.' }, 403, origin);
@@ -619,9 +625,9 @@ export default {
         const now = new Date();
         const id = crypto.randomUUID();
         await env.DB.prepare(
-          'INSERT INTO comments (id, slug, created_at, display_name, body) VALUES (?, ?, ?, ?, ?)',
+          'INSERT INTO comments (id, slug, created_at, display_name, app_version, body) VALUES (?, ?, ?, ?, ?, ?)',
         )
-          .bind(id, slug, now.toISOString(), displayName, comment)
+          .bind(id, slug, now.toISOString(), displayName, appVersion || null, comment)
           .run();
         return json({ id, slug, status: 'published' }, 201, origin);
       }
