@@ -4,6 +4,7 @@ description: "An iOS client for proxy servers you provide."
 tagline: "Your servers, your connection."
 weight: 8
 group: "app"
+comments: true
 icon_emoji: "⛴️"
 ---
 

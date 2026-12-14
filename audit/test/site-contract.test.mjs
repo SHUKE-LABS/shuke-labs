@@ -120,6 +120,28 @@ test('ideas page: company scope, form wired to the endpoint', { skip: !hasDist &
   assert.doesNotMatch(html, /products\/my-ai-team/);
 });
 
+// Issue #191 — the generic comments component is enabled by product metadata
+// on Ferry's English page and mounted directly on its Chinese page. A product
+// that has not opted in must not inherit the form just because it uses the
+// shared [slug] route.
+test('Ferry pages carry the generic comments form, other products stay opted out', { skip: !hasDist && 'dist/ not built' }, () => {
+  for (const html of [read('products', 'ferry', 'index.html'), read('ferry', 'index.html')]) {
+    assert.match(html, /data-comments/);
+    assert.match(html, /data-endpoint="https:\/\/comments\.shukelabs\.com"/);
+    assert.match(html, /data-slug="ferry"/);
+    assert.match(html, /cf-turnstile/);
+    assert.match(html, /maxlength="2000"/);
+
+    const commentsScript = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)]
+      .map(([, script]) => script)
+      .find((script) => script.includes('[data-comments]'));
+    assert.ok(commentsScript, 'comments client module found');
+    assert.match(commentsScript, /textContent/);
+    assert.doesNotMatch(commentsScript, /innerHTML|insertAdjacentHTML|outerHTML|document\.write/);
+  }
+  assert.doesNotMatch(read('products', 'happynotes', 'index.html'), /data-comments/);
+});
+
 test('nav: no Pricing link, Submit an idea targets /ideas', { skip: !hasDist && 'dist/ not built' }, () => {
   const nav = read('index.html').match(/<nav[\s\S]*?<\/nav>/)?.[0] ?? '';
   assert.ok(nav, 'nav found');

@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
+import Comments from '../../components/Comments.astro';
 
 const title = 'Ferry — 自己的代理服务器，自己掌握';
 const description = 'Ferry 是一款使用自有代理服务器的 iOS 客户端。';
@@ -68,6 +69,7 @@ const contactEmail = 'dev@shukelabs.com';
           Ferry 目前处于 TestFlight beta 阶段，仅限邀请。想申请邀请，请写信到 <a href={`mailto:${contactEmail}`}>{contactEmail}</a>。
         </p>
       </div>
+      <Comments slug="ferry" locale="zh" />
     </article>
   </main>
   <Footer />

@@ -12,6 +12,10 @@ const products = defineCollection({
     group: z.enum(['dev', 'app']),
     // Non-fully-public products carry a status badge on their card.
     commercial: z.boolean().default(false),
+    // Product pages opt into the generic comments block explicitly. The
+    // component receives the collection id as its slug; no product is coded
+    // into the comments Worker.
+    comments: z.boolean().default(false),
     // Icons: one of an emoji glyph or an SVG in /images.
     icon_emoji: z.string().optional(),
     icon_image: z.string().optional(),
