@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+  <title id="title">Ferry app icon</title>
+  <desc id="desc">A small teal ferry with a navy sail over two waves.</desc>
+  <rect width="1024" height="1024" fill="#E7F7F5"/>
+  <circle cx="770" cy="252" r="116" fill="#F5B83D"/>
+  <path d="M246 638h560l-92 112H342z" fill="#123047"/>
+  <path d="M342 750h372c-44 55-111 88-186 88s-142-33-186-88Z" fill="#0A8390"/>
+  <path d="M510 638V246h22v392z" fill="#123047"/>
+  <path d="M532 270 722 470H532z" fill="#0A8390"/>
+  <path d="M532 294 604 366h-72z" fill="#F5B83D"/>
+  <path d="M190 824c92-54 184-54 276 0 92 54 184 54 276 0 92-54 184-54 276 0" fill="none" stroke="#0A8390" stroke-linecap="round" stroke-width="34"/>
+  <path d="M190 880c92-54 184-54 276 0 92 54 184 54 276 0 92-54 184-54 276 0" fill="none" stroke="#0A8390" stroke-linecap="round" stroke-width="34"/>
+</svg>
