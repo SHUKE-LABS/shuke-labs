@@ -9,7 +9,7 @@ component.
 The Worker has no GitHub credential and never creates an issue, sends email or
 sends a notification. The moderator (贝塔) reads the listing, files a useful
 issue in the product's owning repository when appropriate, then marks the
-comment handled; spam is deleted with a reason and a bounded audit record.
+comment handled; spam is removed with a reason and a body-free audit record.
 
 ## API
 
@@ -18,8 +18,8 @@ comment handled; spam is deleted with a reason and a bounded audit record.
 | `GET` | `/comments/:slug` | none | Return the live comments for that slug. The public response contains only id, slug, display name, body and creation time. |
 | `POST` | `/comments/:slug` | site Origin + Turnstile | Validate, rate-limit and publish a comment immediately. |
 | `GET` | `/audit` | none for the shell | Open the same-origin moderator UI; the UI asks for the Bearer secret in memory. |
-| `GET` | `/internal/moderation` | Bearer | List unhandled/handled live comments and deletion records. |
-| `POST` | `/internal/delete` | Bearer | Delete a live comment and record its slug, id, reason, time and text. |
+| `GET` | `/internal/moderation` | Bearer | List unhandled/handled live comments, recently removed comments and deletion records. |
+| `POST` | `/internal/delete` | Bearer | Remove a live comment and record its slug, id, reason and removal time. |
 | `POST` | `/internal/handle` | Bearer | Mark a live comment handled with an HTTPS issue URL. |
 | `GET` | `/internal/deletions/:id` | Bearer | Return one stable deletion record URL. The secret is never part of the URL. |
 | `GET` | `/audit/deletions/:id` | none for the shell | Open the data-free detail shell for a deletion record. Enter the secret to load it. |
@@ -40,17 +40,20 @@ fields. CORS grants browser reads to `https://shukelabs.com` and
   submissions in a rolling hour.
 - Comment and display-name bounds are 2000 and 80 characters. Delete reasons
   are capped at 500 characters. Rejected submissions do not insert a comment.
-- Each comment receives an `expires_at` 30 days after creation. The Worker
-  Cron (`0 * * * *`) deletes expired comment rows and their moderation records;
-  cleanup can therefore happen up to one hour after the 30-day mark. There is
-  no read-time expiry filter standing in for physical deletion.
+- Ordinary comments have no creation-time expiry. A moderator removal sets
+  `deleted_at` and `deleted_reason` and hides the comment from public reads at
+  once. The comment row, including its body, remains available to moderators
+  until the Worker Cron (`0 * * * *`) physically deletes it on the first run at
+  or after 30 days from removal. The body-free `moderation_log` tombstone keeps
+  the slug, reason and removal time after that; there is no read-time expiry
+  filter standing in for physical deletion.
 - Rate-limit rows use fixed UTC-hour buckets and are retained for a 24-hour
   window. The same hourly Cron deletes buckets older than the cutoff, so
   physical cleanup can therefore happen up to one hour after the 24-hour mark.
-- A manual deletion record keeps the deleted text only until the original
-  comment's expiry. Its stable detail URL is `/audit/deletions/:id`; hand the
-  URL and the moderator credential to shuke through the team's private relay,
-  never by putting the credential in the URL or repository.
+- A manual deletion record never stores the deleted text. Its stable detail URL
+  is `/audit/deletions/:id`; hand the URL and the moderator credential to shuke
+  through the team's private relay, never by putting the credential in the URL
+  or repository.
 
 ## One-time provisioning and deploy
 
@@ -91,8 +94,9 @@ idea form; the Worker secret must be the matching private key.
 3. For spam or abuse, enter a short reason and choose **Delete**. The Worker
    returns a stable deletion-record URL. Pass that URL and the credential to
    shuke privately if he wants to inspect it; the Worker sends no notification.
-4. The hourly Cron physically removes comments and their deletion records at
-   the 30-day expiry. A handled comment is also removed at that point.
+4. The hourly Cron physically removes comments 30 days after a moderator
+   removal. The body-free deletion records remain, and a handled comment is
+   not removed merely because it was handled.
 
 ## Local checks
 

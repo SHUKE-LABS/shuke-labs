@@ -27,8 +27,10 @@ const lastUpdated = '14 December 2026';
           Worker stores the comment text, your optional display name, the product slug, and
           timestamps so the comment can be shown publicly. To limit spam, it stores only a salted
           hash of the submitting IP as an hourly rate-limit key; it does not store the raw IP.
-          Comments and any moderation record are physically deleted after 30 days. The Turnstile
-          anti-bot check receives its one-use token, not your comment or display name.
+          Ordinary comments do not expire. If a comment is removed, it is hidden immediately and
+          its text is physically deleted by the hourly cleanup on the first run at or after 30 days
+          from removal; a record of the removal, including its reason but not the text, is kept.
+          The Turnstile anti-bot check receives its one-use token, not your comment or display name.
         </p>
 
         <h2>Hosting</h2>
@@ -43,8 +45,8 @@ const lastUpdated = '14 December 2026';
         <h2>Your privacy rights (New Zealand)</h2>
         <p>
           SHUKE Labs Ltd is a New Zealand company, and we respect the principles of the
-          Privacy Act 2020. If you submit a comment, you may ask us to correct or delete it before
-          its normal 30-day expiry. If you have any question about privacy, email us at
+          Privacy Act 2020. If you submit a comment, you may ask us to correct or delete it at any
+          time. If you have any question about privacy, email us at
           <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
         </p>
 

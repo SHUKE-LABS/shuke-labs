@@ -1,32 +1,33 @@
 -- D1 schema for the generic product-comments Worker.
--- Comment rows are public immediately after a successful submit. `expires_at`
--- is set at creation and is used by the hourly scheduled cleanup.
+-- Comment rows are public immediately after a successful submit. A moderator
+-- sets `deleted_at` and `deleted_reason` when removing a comment; the hourly
+-- cleanup physically purges that row 30 days after removal.
 CREATE TABLE IF NOT EXISTS comments (
   id           TEXT NOT NULL PRIMARY KEY,
   slug         TEXT NOT NULL,
   created_at   TEXT NOT NULL,
-  expires_at   TEXT NOT NULL,
   display_name TEXT NOT NULL DEFAULT '',
   body         TEXT NOT NULL,
   handled_at   TEXT,
-  issue_url    TEXT
+  issue_url    TEXT,
+  deleted_at   TEXT,
+  deleted_reason TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_comments_slug_created
   ON comments (slug, created_at);
 CREATE INDEX IF NOT EXISTS idx_comments_handled
   ON comments (handled_at, created_at);
+CREATE INDEX IF NOT EXISTS idx_comments_deleted
+  ON comments (deleted_at);
 
--- A manually deleted comment leaves a bounded audit record. Its expiry is
--- copied from the comment, so the moderation copy cannot outlive the original
--- 30-day retention window.
+-- A manually removed comment leaves a body-free tombstone. It is retained so
+-- the fact and reason for removal outlive the comment body.
 CREATE TABLE IF NOT EXISTS moderation_log (
   comment_id  TEXT NOT NULL PRIMARY KEY,
   slug        TEXT NOT NULL,
   reason      TEXT NOT NULL,
-  deleted_at  TEXT NOT NULL,
-  deleted_text TEXT NOT NULL,
-  expires_at  TEXT NOT NULL
+  deleted_at  TEXT NOT NULL
 );
 
 CREATE INDEX IF NOT EXISTS idx_moderation_log_deleted
