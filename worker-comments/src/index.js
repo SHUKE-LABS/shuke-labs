@@ -2,7 +2,7 @@
 //
 // Comments are published as soon as they pass the Turnstile and rate-limit
 // gates. The moderator seam is deliberately post-hoc: it can list live
-// comments, delete one with a short-lived audit record, or mark one as handled
+// comments, remove one with an audit record, or mark one as handled
 // after an issue has been filed. The Worker never files issues or sends mail.
 
 const ALLOWED_ORIGINS = new Set([
@@ -16,6 +16,8 @@ const MAX_DELETE_REASON_CHARS = 500;
 const MAX_ISSUE_URL_CHARS = 2000;
 const MAX_TURNSTILE_TOKEN_CHARS = 4096;
 const MAX_SUBMISSIONS_PER_HOUR = 3;
+// A removed comment remains available to moderators for this long before its
+// row, including its body, is physically purged.
 const RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 const RATE_LIMIT_RETENTION_MS = 24 * 60 * 60 * 1000;
 
@@ -126,10 +128,6 @@ function hourBucket(date = new Date()) {
   return date.toISOString().slice(0, 13);
 }
 
-function retentionExpiry(date = new Date()) {
-  return new Date(date.getTime() + RETENTION_MS).toISOString();
-}
-
 // The UPSERT and cap check happen in one D1 statement. A failed UPDATE branch
 // returns no row, so concurrent requests cannot all pass a read-then-write
 // check at the boundary.
@@ -163,6 +161,14 @@ function moderatorComment(row) {
     createdAt: row.created_at,
     handledAt: row.handled_at || null,
     issueUrl: row.issue_url || null,
+  };
+}
+
+function removedComment(row) {
+  return {
+    ...moderatorComment(row),
+    deletedAt: row.deleted_at,
+    deletedReason: row.deleted_reason,
   };
 }
 
@@ -211,6 +217,7 @@ function auditShell(recordId = '') {
   <div id="moderation-view">
     <section><h2>Live, unhandled comments</h2><div id="unhandled"></div></section>
     <section><h2>Handled comments</h2><div id="handled"></div></section>
+    <section><h2>Removed comments</h2><div id="removed"></div></section>
     <section><h2>Deletion records</h2><div id="deletions"></div></section>
   </div>
   <section id="record-view" hidden><h2>Deletion record</h2><div id="record"></div></section>
@@ -326,7 +333,6 @@ function auditShell(recordId = '') {
     card.className = 'card';
     card.append(text('div', deletion.slug + ' · ' + deletion.commentId, 'meta'));
     card.append(text('div', deletion.reason + ' · deleted ' + deletion.deletedAt, 'meta'));
-    card.append(text('p', deletion.deletedText, 'body'));
     const link = document.createElement('a');
     link.href = '/audit/deletions/' + encodeURIComponent(deletion.commentId);
     link.textContent = 'Open stable record';
@@ -334,17 +340,31 @@ function auditShell(recordId = '') {
     return card;
   }
 
+  function removedCommentCard(comment) {
+    const card = document.createElement('article');
+    card.className = 'card';
+    card.append(text('div', comment.slug + ' · ' + comment.id, 'meta'));
+    card.append(text('div', (comment.displayName || 'Anonymous') + ' · ' + comment.createdAt, 'meta'));
+    card.append(text('div', comment.deletedReason + ' · removed ' + comment.deletedAt, 'meta'));
+    card.append(text('p', comment.body, 'body'));
+    return card;
+  }
+
   function renderList(data) {
     const unhandled = document.getElementById('unhandled');
     const handled = document.getElementById('handled');
+    const removed = document.getElementById('removed');
     const deletions = document.getElementById('deletions');
     unhandled.replaceChildren();
     handled.replaceChildren();
+    removed.replaceChildren();
     deletions.replaceChildren();
     if (!data.unhandled.length) empty(unhandled, 'No unhandled comments.');
     else data.unhandled.forEach((comment) => unhandled.append(commentCard(comment, false)));
     if (!data.handled.length) empty(handled, 'No handled comments.');
     else data.handled.forEach((comment) => handled.append(commentCard(comment, true)));
+    if (!data.removed.length) empty(removed, 'No recently removed comments.');
+    else data.removed.forEach((comment) => removed.append(removedCommentCard(comment)));
     if (!data.deletions.length) empty(deletions, 'No deletion records.');
     else data.deletions.forEach((deletion) => deletions.append(deletionCard(deletion)));
   }
@@ -354,7 +374,6 @@ function auditShell(recordId = '') {
     container.replaceChildren();
     container.append(text('div', record.slug + ' · ' + record.commentId, 'meta'));
     container.append(text('div', record.reason + ' · deleted ' + record.deletedAt, 'meta'));
-    container.append(text('p', record.deletedText, 'body'));
   }
 
   async function loadModeration() {
@@ -393,17 +412,17 @@ function auditShell(recordId = '') {
 }
 
 export async function cleanupExpired(env, now = new Date()) {
-  const cutoff = now.toISOString();
+  const cutoff = new Date(now.getTime() - RETENTION_MS).toISOString();
   const rateLimitCutoff = hourBucket(new Date(now.getTime() - RATE_LIMIT_RETENTION_MS));
   const results = await env.DB.batch([
-    env.DB.prepare('DELETE FROM comments WHERE expires_at <= ?').bind(cutoff),
-    env.DB.prepare('DELETE FROM moderation_log WHERE expires_at <= ?').bind(cutoff),
+    env.DB.prepare(
+      'DELETE FROM comments WHERE deleted_at IS NOT NULL AND deleted_at <= ?',
+    ).bind(cutoff),
     env.DB.prepare('DELETE FROM rate_limits WHERE hour < ?').bind(rateLimitCutoff),
   ]);
   return {
     comments: results[0]?.meta?.changes || 0,
-    moderation: results[1]?.meta?.changes || 0,
-    rateLimits: results[2]?.meta?.changes || 0,
+    rateLimits: results[1]?.meta?.changes || 0,
   };
 }
 
@@ -450,7 +469,7 @@ export default {
       if (request.method !== 'GET') return json({ error: 'method not allowed' }, 405);
       if (!internalAuthorized(request, env)) return json({ error: 'unauthorized' }, 401);
       const row = await env.DB.prepare(
-        'SELECT comment_id, slug, reason, deleted_at, deleted_text FROM moderation_log WHERE comment_id = ?',
+        'SELECT comment_id, slug, reason, deleted_at FROM moderation_log WHERE comment_id = ?',
       )
         .bind(record)
         .first();
@@ -461,7 +480,6 @@ export default {
           slug: row.slug,
           reason: row.reason,
           deletedAt: row.deleted_at,
-          deletedText: row.deleted_text,
         },
       }, 200);
     }
@@ -469,26 +487,32 @@ export default {
     if (pathname === '/internal/moderation') {
       if (request.method !== 'GET') return json({ error: 'method not allowed' }, 405);
       if (!internalAuthorized(request, env)) return json({ error: 'unauthorized' }, 401);
-      const [unhandled, handled, deletions] = await Promise.all([
+      const [unhandled, handled, removed, deletions] = await Promise.all([
         env.DB.prepare(
-          'SELECT id, slug, created_at, display_name, body FROM comments WHERE handled_at IS NULL ORDER BY created_at ASC',
+          'SELECT id, slug, created_at, display_name, body FROM comments ' +
+            'WHERE deleted_at IS NULL AND handled_at IS NULL ORDER BY created_at ASC',
         ).all(),
         env.DB.prepare(
-          'SELECT id, slug, created_at, display_name, body, handled_at, issue_url FROM comments WHERE handled_at IS NOT NULL ORDER BY handled_at DESC',
+          'SELECT id, slug, created_at, display_name, body, handled_at, issue_url FROM comments ' +
+            'WHERE deleted_at IS NULL AND handled_at IS NOT NULL ORDER BY handled_at DESC',
         ).all(),
         env.DB.prepare(
-          'SELECT comment_id, slug, reason, deleted_at, deleted_text FROM moderation_log ORDER BY deleted_at DESC',
+          'SELECT id, slug, created_at, display_name, body, handled_at, issue_url, deleted_at, deleted_reason ' +
+            'FROM comments WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC',
+        ).all(),
+        env.DB.prepare(
+          'SELECT comment_id, slug, reason, deleted_at FROM moderation_log ORDER BY deleted_at DESC',
         ).all(),
       ]);
       return json({
         unhandled: (unhandled.results || []).map(moderatorComment),
         handled: (handled.results || []).map(moderatorComment),
+        removed: (removed.results || []).map(removedComment),
         deletions: (deletions.results || []).map((row) => ({
           commentId: row.comment_id,
           slug: row.slug,
           reason: row.reason,
           deletedAt: row.deleted_at,
-          deletedText: row.deleted_text,
         })),
       }, 200);
     }
@@ -506,10 +530,13 @@ export default {
       const deletedAt = new Date().toISOString();
       const results = await env.DB.batch([
         env.DB.prepare(
-          'INSERT INTO moderation_log (comment_id, slug, reason, deleted_at, deleted_text, expires_at) ' +
-            'SELECT id, slug, ?, ?, body, expires_at FROM comments WHERE id = ?',
+          'INSERT INTO moderation_log (comment_id, slug, reason, deleted_at) ' +
+            'SELECT id, slug, ?, ? FROM comments WHERE id = ? AND deleted_at IS NULL',
         ).bind(reason, deletedAt, id),
-        env.DB.prepare('DELETE FROM comments WHERE id = ?').bind(id),
+        env.DB.prepare(
+          'UPDATE comments SET deleted_at = ?, deleted_reason = ? ' +
+            'WHERE id = ? AND deleted_at IS NULL',
+        ).bind(deletedAt, reason, id),
       ]);
       if (!results[0]?.meta?.changes || !results[1]?.meta?.changes) {
         return json({ error: 'not found', message: 'That comment is already gone.' }, 404);
@@ -535,7 +562,8 @@ export default {
       }
       const handledAt = new Date().toISOString();
       const result = await env.DB.prepare(
-        'UPDATE comments SET handled_at = ?, issue_url = ? WHERE id = ? AND handled_at IS NULL',
+        'UPDATE comments SET handled_at = ?, issue_url = ? ' +
+          'WHERE id = ? AND deleted_at IS NULL AND handled_at IS NULL',
       )
         .bind(handledAt, issueUrl, id)
         .run();
@@ -551,7 +579,8 @@ export default {
         // Public reads are intentionally open. The response contains only the
         // fields a reader needs; no IP hash or moderation metadata is exposed.
         const { results } = await env.DB.prepare(
-          'SELECT id, slug, created_at, display_name, body FROM comments WHERE slug = ? ORDER BY created_at ASC',
+          'SELECT id, slug, created_at, display_name, body FROM comments ' +
+            'WHERE slug = ? AND deleted_at IS NULL ORDER BY created_at ASC',
         )
           .bind(slug)
           .all();
@@ -590,9 +619,9 @@ export default {
         const now = new Date();
         const id = crypto.randomUUID();
         await env.DB.prepare(
-          'INSERT INTO comments (id, slug, created_at, expires_at, display_name, body) VALUES (?, ?, ?, ?, ?, ?)',
+          'INSERT INTO comments (id, slug, created_at, display_name, body) VALUES (?, ?, ?, ?, ?)',
         )
-          .bind(id, slug, now.toISOString(), retentionExpiry(now), displayName, comment)
+          .bind(id, slug, now.toISOString(), displayName, comment)
           .run();
         return json({ id, slug, status: 'published' }, 201, origin);
       }

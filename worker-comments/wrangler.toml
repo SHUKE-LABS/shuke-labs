@@ -9,8 +9,8 @@ routes = [
 ]
 
 [triggers]
-# Run hourly; a row is retained until its 30-day expiry and removed on the
-# first tick at or after that timestamp.
+# Run hourly; a removed comment row is purged on the first tick at or after
+# 30 days from its `deleted_at` timestamp. Ordinary comments do not expire.
 crons = ["0 * * * *"]
 
 [[d1_databases]]

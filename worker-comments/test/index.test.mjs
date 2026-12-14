@@ -55,7 +55,7 @@ class FakeD1 {
       return { count };
     }
 
-    if (sql.startsWith('SELECT comment_id, slug, reason, deleted_at, deleted_text')) {
+    if (sql.startsWith('SELECT comment_id, slug, reason, deleted_at')) {
       const row = this.logs.get(values[0]);
       return row ? { ...row } : null;
     }
@@ -64,9 +64,14 @@ class FakeD1 {
   }
 
   all(sql, values) {
-    if (sql.startsWith('SELECT id, slug, created_at, display_name, body FROM comments WHERE slug')) {
+    if (
+      sql.startsWith('SELECT id, slug, created_at, display_name, body FROM comments') &&
+      sql.includes('WHERE slug = ?')
+    ) {
       const rows = [...this.comments.values()]
-        .filter((row) => row.slug === values[0])
+        .filter((row) => row.slug === values[0] && (
+          !sql.includes('AND deleted_at IS NULL') || row.deleted_at == null
+        ))
         .sort((a, b) => a.created_at.localeCompare(b.created_at));
       return { results: rows.map((row) => ({
         id: row.id,
@@ -77,10 +82,10 @@ class FakeD1 {
       })) };
     }
 
-    if (sql.includes('WHERE handled_at IS NULL')) {
+    if (sql.includes('WHERE deleted_at IS NULL AND handled_at IS NULL')) {
       return {
         results: [...this.comments.values()]
-          .filter((row) => row.handled_at == null)
+          .filter((row) => row.deleted_at == null && row.handled_at == null)
           .sort((a, b) => a.created_at.localeCompare(b.created_at))
           .map((row) => ({
             id: row.id,
@@ -92,16 +97,25 @@ class FakeD1 {
       };
     }
 
-    if (sql.includes('WHERE handled_at IS NOT NULL')) {
+    if (sql.includes('WHERE deleted_at IS NULL AND handled_at IS NOT NULL')) {
       return {
         results: [...this.comments.values()]
-          .filter((row) => row.handled_at != null)
+          .filter((row) => row.deleted_at == null && row.handled_at != null)
           .sort((a, b) => b.handled_at.localeCompare(a.handled_at))
           .map((row) => ({ ...row })),
       };
     }
 
-    if (sql.startsWith('SELECT comment_id, slug, reason, deleted_at, deleted_text FROM moderation_log')) {
+    if (sql.includes('WHERE deleted_at IS NOT NULL')) {
+      return {
+        results: [...this.comments.values()]
+          .filter((row) => row.deleted_at != null)
+          .sort((a, b) => b.deleted_at.localeCompare(a.deleted_at))
+          .map((row) => ({ ...row })),
+      };
+    }
+
+    if (sql.startsWith('SELECT comment_id, slug, reason, deleted_at FROM moderation_log')) {
       return {
         results: [...this.logs.values()]
           .sort((a, b) => b.deleted_at.localeCompare(a.deleted_at))
@@ -114,24 +128,34 @@ class FakeD1 {
 
   run(sql, values) {
     if (sql.startsWith('INSERT INTO comments')) {
-      const [id, slug, createdAt, expiresAt, displayName, body] = values;
+      const [id, slug, createdAt, displayName, body] = values;
       this.comments.set(id, {
         id,
         slug,
         created_at: createdAt,
-        expires_at: expiresAt,
         display_name: displayName,
         body,
         handled_at: null,
         issue_url: null,
+        deleted_at: null,
+        deleted_reason: null,
       });
+      return { meta: { changes: 1 } };
+    }
+
+    if (sql.startsWith('UPDATE comments SET deleted_at')) {
+      const [deletedAt, deletedReason, id] = values;
+      const row = this.comments.get(id);
+      if (!row || row.deleted_at != null) return { meta: { changes: 0 } };
+      row.deleted_at = deletedAt;
+      row.deleted_reason = deletedReason;
       return { meta: { changes: 1 } };
     }
 
     if (sql.startsWith('UPDATE comments SET handled_at')) {
       const [handledAt, issueUrl, id] = values;
       const row = this.comments.get(id);
-      if (!row || row.handled_at != null) return { meta: { changes: 0 } };
+      if (!row || row.deleted_at != null || row.handled_at != null) return { meta: { changes: 0 } };
       row.handled_at = handledAt;
       row.issue_url = issueUrl;
       return { meta: { changes: 1 } };
@@ -140,39 +164,21 @@ class FakeD1 {
     if (sql.startsWith('INSERT INTO moderation_log')) {
       const [reason, deletedAt, id] = values;
       const row = this.comments.get(id);
-      if (!row || this.logs.has(id)) return { meta: { changes: 0 } };
+      if (!row || row.deleted_at != null || this.logs.has(id)) return { meta: { changes: 0 } };
       this.logs.set(id, {
         comment_id: row.id,
         slug: row.slug,
         reason,
         deleted_at: deletedAt,
-        deleted_text: row.body,
-        expires_at: row.expires_at,
       });
       return { meta: { changes: 1 } };
     }
 
-    if (sql === 'DELETE FROM comments WHERE id = ?') {
-      const changes = this.comments.delete(values[0]) ? 1 : 0;
-      return { meta: { changes } };
-    }
-
-    if (sql === 'DELETE FROM comments WHERE expires_at <= ?') {
+    if (sql === 'DELETE FROM comments WHERE deleted_at IS NOT NULL AND deleted_at <= ?') {
       let changes = 0;
       for (const [id, row] of this.comments) {
-        if (row.expires_at <= values[0]) {
+        if (row.deleted_at != null && row.deleted_at <= values[0]) {
           this.comments.delete(id);
-          changes += 1;
-        }
-      }
-      return { meta: { changes } };
-    }
-
-    if (sql === 'DELETE FROM moderation_log WHERE expires_at <= ?') {
-      let changes = 0;
-      for (const [id, row] of this.logs) {
-        if (row.expires_at <= values[0]) {
-          this.logs.delete(id);
           changes += 1;
         }
       }
@@ -275,7 +281,7 @@ test('a successful submit is immediately public and isolated by slug', async () 
   assert.deepEqual(ferryBody.comments.map((comment) => comment.body), ['A useful comment']);
   const other = await worker.fetch(makeRequest('/comments/happynotes'), env);
   assert.deepEqual((await jsonResponse(other)).comments, []);
-  assert.doesNotMatch(JSON.stringify(ferryBody), /ip_hash|handled_at|expires_at/);
+  assert.doesNotMatch(JSON.stringify(ferryBody), /ip_hash|handled_at|deleted_at|deleted_reason/);
 });
 
 test('Turnstile failure stores nothing and the fourth fixed-hour submit is rejected', async () => {
@@ -342,48 +348,84 @@ test('moderation can handle, delete, and open a stable deletion record', async (
   const deletedBody = await jsonResponse(deleted);
   assert.equal(deleted.status, 200);
   assert.match(deletedBody.deletionUrl, new RegExp(`/audit/deletions/${secondId}$`));
+  assert.equal(env.DB.comments.has(secondId), true);
+  assert.equal(env.DB.comments.get(secondId).deleted_reason, 'spam');
 
   const publicComments = await worker.fetch(makeRequest('/comments/newwords'), env);
   assert.deepEqual((await jsonResponse(publicComments)).comments, []);
   const records = await worker.fetch(makeRequest('/internal/moderation', { headers: authHeaders() }), env);
   const recordsBody = await jsonResponse(records);
-  assert.equal(recordsBody.deletions[0].deletedText, 'spam <b>text</b>');
+  assert.equal(recordsBody.unhandled.length, 0);
+  assert.equal(recordsBody.handled.length, 1);
+  assert.equal(recordsBody.removed.length, 1);
+  assert.equal(recordsBody.removed[0].body, 'spam <b>text</b>');
+  assert.equal(recordsBody.removed[0].deletedReason, 'spam');
+  assert.equal(Object.hasOwn(recordsBody.deletions[0], 'deletedText'), false);
+  assert.equal(Object.hasOwn(env.DB.logs.get(secondId), 'deleted_text'), false);
 
   const detail = await worker.fetch(makeRequest(`/internal/deletions/${secondId}`, { headers: authHeaders() }), env);
   assert.equal(detail.status, 200);
-  assert.equal((await jsonResponse(detail)).deletion.deletedText, 'spam <b>text</b>');
+  const detailBody = await jsonResponse(detail);
+  assert.equal(detailBody.deletion.reason, 'spam');
+  assert.equal(Object.hasOwn(detailBody.deletion, 'deletedText'), false);
   const detailShell = await worker.fetch(makeRequest(`/audit/deletions/${encodeURIComponent(secondId)}`), env);
   assert.equal(detailShell.status, 200);
   assert.match(await detailShell.text(), /noindex/);
+
+  const duplicateDelete = await worker.fetch(makeRequest('/internal/delete', {
+    method: 'POST',
+    headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id: secondId, reason: 'spam again' }),
+  }), env);
+  assert.equal(duplicateDelete.status, 404);
 });
 
-test('scheduled cleanup physically removes comments and bounded audit copies', async () => {
+test('scheduled cleanup removes only old removed comments and keeps tombstones', async () => {
   const env = environment();
   env.DB.comments.set('old', {
     id: 'old', slug: 'ferry', created_at: '2026-01-01T00:00:00.000Z',
-    expires_at: '2026-01-31T00:00:00.000Z', display_name: '', body: 'old',
-    handled_at: null, issue_url: null,
+    display_name: '', body: 'old', handled_at: null, issue_url: null,
+    deleted_at: '2026-01-01T00:00:00.000Z', deleted_reason: 'spam',
   });
   env.DB.logs.set('old-deleted', {
     comment_id: 'old-deleted', slug: 'ferry', reason: 'spam',
-    deleted_at: '2026-01-01T00:00:00.000Z', deleted_text: 'old spam',
-    expires_at: '2026-01-31T00:00:00.000Z',
+    deleted_at: '2026-01-01T00:00:00.000Z',
   });
   env.DB.comments.set('fresh', {
     id: 'fresh', slug: 'ferry', created_at: '2026-01-15T00:00:00.000Z',
-    expires_at: '2026-02-14T00:00:00.000Z', display_name: '', body: 'fresh',
-    handled_at: null, issue_url: null,
+    display_name: '', body: 'fresh', handled_at: null, issue_url: null,
+    deleted_at: '2026-01-15T00:00:00.000Z', deleted_reason: 'spam',
+  });
+  env.DB.comments.set('normal', {
+    id: 'normal', slug: 'ferry', created_at: '2026-01-01T00:00:00.000Z',
+    display_name: '', body: 'normal', handled_at: null, issue_url: null,
+    deleted_at: null, deleted_reason: null,
   });
   env.DB.rates.set('ip:expired|2026-01-30T23', 3);
   env.DB.rates.set('ip:current|2026-02-01T00', 1);
 
   const result = await cleanupExpired(env, new Date('2026-02-01T00:00:00.000Z'));
-  assert.deepEqual(result, { comments: 1, moderation: 1, rateLimits: 1 });
+  assert.deepEqual(result, { comments: 1, rateLimits: 1 });
   assert.equal(env.DB.comments.has('old'), false);
-  assert.equal(env.DB.logs.has('old-deleted'), false);
+  assert.equal(env.DB.logs.has('old-deleted'), true);
   assert.equal(env.DB.comments.has('fresh'), true);
+  assert.equal(env.DB.comments.has('normal'), true);
   assert.equal(env.DB.rates.has('ip:expired|2026-01-30T23'), false);
   assert.equal(env.DB.rates.has('ip:current|2026-02-01T00'), true);
+
+  const publicComments = await worker.fetch(makeRequest('/comments/ferry'), env);
+  assert.deepEqual((await jsonResponse(publicComments)).comments.map((comment) => comment.body), ['normal']);
+
+  const tombstone = await worker.fetch(makeRequest('/internal/deletions/old-deleted', {
+    headers: authHeaders(),
+  }), env);
+  assert.equal(tombstone.status, 200);
+  assert.deepEqual((await jsonResponse(tombstone)).deletion, {
+    commentId: 'old-deleted',
+    slug: 'ferry',
+    reason: 'spam',
+    deletedAt: '2026-01-01T00:00:00.000Z',
+  });
 });
 
 test('audit shell carries no persisted secret and escapes an untrusted record id', async () => {
@@ -392,6 +434,7 @@ test('audit shell carries no persisted secret and escapes an untrusted record id
   assert.equal(page.headers.get('X-Robots-Tag'), 'noindex, nofollow');
   const source = await page.text();
   assert.doesNotMatch(source, /localStorage/);
+  assert.doesNotMatch(source, /deletedText/);
   const detail = await worker.fetch(makeRequest('/audit/deletions/%3Cscript%3E'), environment());
   const detailSource = await detail.text();
   assert.match(detailSource, /data-record-id="&lt;script&gt;"/);
