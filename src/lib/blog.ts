@@ -2,9 +2,13 @@ import type { CollectionEntry } from 'astro:content';
 
 type Post = CollectionEntry<'blog'>;
 
-// A zhVersion value is a companion slug only when it isn't an absolute URL —
-// external companions live off-site and can't be a local post to hide.
-const isSlug = (zhVersion: string): boolean => !/^https?:\/\//.test(zhVersion);
+// A version value is a local slug only when it isn't an absolute URL — external
+// companions live off-site and can't be a local post to hide or infer.
+const isSlug = (version: string): boolean => !/^https?:\/\//.test(version);
+
+function versionHref(version: string): string {
+  return isSlug(version) ? `/blog/${version}` : version;
+}
 
 // Slugs of posts referenced as a Chinese companion via another post's zhVersion.
 // These are reachable only through the [中文版] link on their English parent.
@@ -21,6 +25,19 @@ function companionSlugs(all: Post[]): Set<string> {
 export function visiblePosts(all: Post[]): Post[] {
   const hidden = companionSlugs(all);
   return all.filter((p) => !hidden.has(p.id));
+}
+
+// Resolve the English version for a post. An explicit enVersion wins; older
+// Chinese companions can rely on their English parent's local zhVersion.
+export function englishHref(all: Post[], post: Post): string | null {
+  const explicit = post.data.enVersion;
+  if (explicit) return versionHref(explicit);
+
+  const parent = all.find((candidate) => {
+    const { zhVersion } = candidate.data;
+    return zhVersion != null && isSlug(zhVersion) && zhVersion === post.id;
+  });
+  return parent ? `/blog/${parent.id}` : null;
 }
 
 // Chronological order: pubDate, then `order` (same-day series), then slug.
