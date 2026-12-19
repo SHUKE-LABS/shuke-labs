@@ -196,6 +196,27 @@ test('terms-of-sale names mat.shukelabs.com', { skip: !hasDist && 'dist/ not bui
   assert.doesNotMatch(html, /sold on this site/);
 });
 
+// Issue #186 AC1/AC2 — the seller-of-record copy and both Polar legal links
+// are contractually pinned in the built terms page.
+test('terms-of-sale names Polar and links its buyer/refund terms', { skip: !hasDist && 'dist/ not built' }, () => {
+  const html = read('terms', 'index.html');
+  assert.match(html, /Polar Software Inc\.[\s\S]*merchant and seller of record/);
+  assert.match(html, /Polar's buyer terms/);
+  assert.match(html, /Polar's refund policy/);
+  const polarLinks = html.match(/href="https:\/\/polar\.sh\/legal\/checkout-buyer-terms"/g) ?? [];
+  assert.equal(polarLinks.length, 2, 'buyer terms and refund policy must both link to Polar');
+});
+
+test('terms-of-sale keeps LemonSqueezy only for pre-switch purchases', () => {
+  const source = readFileSync(join(root, 'src', 'pages', 'terms.astro'), 'utf8');
+  const lemonMatches = source.match(/lemon/gi) ?? [];
+  assert.equal(lemonMatches.length, 1, 'LemonSqueezy must appear once in the terms source');
+  assert.match(
+    source,
+    /Purchases made before the switch to Polar were sold by LemonSqueezy under its buyer\s+terms\./,
+  );
+});
+
 // AC2/AC7 — source-level deletion constraints, enforced on the tree rather
 // than the build output, so re-adding a removed file or reference fails here
 // even if the build still succeeds.
