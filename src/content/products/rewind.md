@@ -25,6 +25,23 @@ icon_emoji: "⏪"
 - Infinite scroll through long sessions
 - Special rendering for tools: TodoWrite, ExitPlanMode, thinking blocks
 
+## Get Rewind
+
+[Buy Rewind through Polar](https://buy.polar.sh/polar_cl_p0rgpirU9dZhUUyNdt9iCirPFAy51NWhQPITP1zQPEf) with either plan:
+
+- Monthly — **USD 5.00**
+- Yearly — **USD 49.99**
+
+Your license key arrives in the Polar customer portal after purchase. Enter it in Rewind's License dialog to activate the app.
+
+## Download
+
+Download the current release for your platform:
+
+- [macOS x64 (.dmg)](https://upgrade.rewind.shukelabs.com/download/Rewind-x64.dmg)
+- [Windows x64 (-setup.exe)](https://upgrade.rewind.shukelabs.com/download/Rewind-x64-setup.exe)
+- [Linux aarch64 (.AppImage)](https://upgrade.rewind.shukelabs.com/download/Rewind-aarch64.AppImage)
+
 ## See it in action
 
 [![Rewind sessions view showing a populated synthetic coding session beside its prompt timeline and conversation](/images/products/rewind-slimmed.jpg)](/images/products/rewind-slimmed.jpg)
