@@ -21,9 +21,9 @@ That model is useful only if the scheduler sees the whole fleet. An operator may
 
 The tempting rule is to count only what the scheduler launched. It makes bookkeeping simple and gives dispatch a clean list of processes it can stop later. It is also the wrong boundary.
 
-`dispatch_owned=1` answers a lifecycle question: may smart dispatch wake, requeue, or tear down this session? It does not answer a resource question: is this repository or host already using capacity? A manual session should remain outside the scheduler's control while remaining inside its accounting.
+`dispatch_owned=1` answers a lifecycle question: may dispatch clean up this session? It does not answer a resource question: is this repository or host already using capacity? A manual session should remain outside the scheduler's control while remaining inside its accounting.
 
-This distinction matters most at the repository boundary. With `same_repo_concurrency: 1`, a known manual session for repository R means a new smart worker for R must wait. The scheduler can still use remaining budget on repository S. It does not need to stop the operator's session or pretend that R is idle. It only needs an honest inventory.
+This distinction matters most at the repository boundary. With `same_repo_concurrency: 1`, a known manual session for repository R means a new smart worker for R must wait. The scheduler can still use remaining budget on repository Q. It does not need to stop the operator's session or pretend that R is idle. It only needs an honest inventory.
 
 ## Count without taking over
 
@@ -31,7 +31,7 @@ The manual-session coexistence change merged on December 20, 2026. Smart dispatc
 
 The result is deliberately asymmetric. Manual sessions affect admission, but smart dispatch never stops them, wakes them unsolicited, or tears them down. A manual `duo` consumes weight 2, yet its operator still owns the session. A Baton session is not automatically manual; the absence of the dispatch-owned marker is the deciding fact. This keeps the accounting rule precise instead of treating every session from one transport as an override.
 
-The same inventory also protects the failure path. If session inspection is unreadable, smart dispatch defers new smart launches for that tick. It does not convert an unknown state into an empty state and dispatch into it. A narrow delay is cheaper than a repository collision whose cause is hidden by optimistic accounting.
+The same inventory also protects one failure path. If the tmux pane listing used for session inspection is unreadable, smart dispatch defers new smart launches for that tick. This guard has documented edges: an unreachable Baton service is treated as having no live session, and the inventory follows the resolved driver, so a `baton` or `local` dispatcher does not see manual tmux sessions. Those limits make the inventory source part of the capacity contract. A narrow, explicit delay is cheaper than a repository collision caused by an unreadable listing.
 
 ## Preserve the escape hatch
 
