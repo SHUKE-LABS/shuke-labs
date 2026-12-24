@@ -468,3 +468,16 @@ test('social preview: every page has a raster og:image that exists in dist', { s
   assert.equal(png.toString('latin1', 0, 8), '\x89PNG\r\n\x1a\n', 'default image must be a PNG');
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
 });
+
+// Issue #221 — Credential Gateway is licensed under BSL 1.1, which is not an
+// open source licence, so its page must say so and link to the licence text.
+test('Credential Gateway: badged Source-available, names BSL 1.1, links the licence', { skip: !hasDist && 'dist/ not built' }, () => {
+  const html = read('products', 'credential-gateway', 'index.html');
+  assert.match(html, /<span[^>]*>\s*Source-available\s*<\/span>/, 'expected the Source-available badge');
+  assert.match(html, /BSL 1\.1/, 'must name BSL 1.1');
+  assert.ok(
+    html.includes('href="https://github.com/SHUKE-LABS/credential-gateway/blob/main/LICENSE"'),
+    'must link to the licence file',
+  );
+  assert.doesNotMatch(html, /open[\s-]source/i, 'must not be called open source');
+});

@@ -16,7 +16,7 @@ export async function getStaticPaths() {
 }
 
 const { product } = Astro.props;
-const { title, description, tagline, commercial, github, free, icon_emoji, icon_image } =
+const { title, description, tagline, commercial, github, source_available, icon_emoji, icon_image } =
   product.data;
 const { Content } = await render(product);
 ---
@@ -40,8 +40,8 @@ const { Content } = await render(product);
           {commercial && (
             <span class="rounded-full bg-accent-soft px-3 py-1 font-medium text-accent">Commercial license</span>
           )}
-          {free && (
-            <span class="rounded-full bg-accent-soft px-3 py-1 font-medium text-accent">Open source</span>
+          {source_available && (
+            <span class="rounded-full bg-accent-soft px-3 py-1 font-medium text-accent">Source-available</span>
           )}
           {github && (
             <a
