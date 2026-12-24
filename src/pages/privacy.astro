@@ -4,9 +4,9 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 
 const title = 'Privacy Policy';
-const description = 'How SHUKE Labs handles information on this website, including product comments.';
+const description = 'How SHUKE Labs handles information on this website, including product comments and submitted ideas.';
 const contactEmail = 'contact@shukelabs.com';
-const lastUpdated = '15 December 2026';
+const lastUpdated = '24 December 2026';
 ---
 
 <BaseLayout title={title} description={description}>
@@ -17,13 +17,17 @@ const lastUpdated = '15 December 2026';
       <p class="mt-2 text-sm text-muted">Last updated: {lastUpdated}</p>
       <div class="prose mt-8">
         <p>
-          This policy covers the SHUKE Labs website. Most pages collect no personal information;
-          the product comment form is the exception described below.
+          This policy covers the SHUKE Labs website. Most pages collect no personal information.
+          The product comment form and the idea form take what you type into them, as described
+          below.
         </p>
 
         <h2>What we collect</h2>
         <p>
-          The site has no analytics or cookies. If you submit a product comment, our comments
+          The site has no analytics or cookies.
+        </p>
+        <p>
+          <strong>Product comments.</strong> If you submit a product comment, our comments
           Worker stores the comment text, your optional display name, the product slug, and
           timestamps so the comment can be shown publicly. On Ferry, you may also provide an
           optional app version/build value of up to 80 characters for moderator diagnosis; this
@@ -34,6 +38,21 @@ const lastUpdated = '15 December 2026';
           its text is physically deleted by the hourly cleanup on the first run at or after 30 days
           from removal; a record of the removal, including its reason but not the text, is kept.
           The Turnstile anti-bot check receives its one-use token, not your comment or display name.
+        </p>
+        <p>
+          <strong>Ideas.</strong> If you <a href="/ideas">submit an idea</a>, our ideas Worker stores
+          the idea text, a salted hash of the submitting IP, a timestamp, and the status and result
+          of the review. Stored ideas have no expiry. The Worker sends your IP address to Cloudflare
+          Turnstile for the anti-bot check, but we store the IP only as the salted hash, which also
+          serves as a daily submission-limit key. An AI model service reads the idea text to review
+          it. If the idea is accepted, its text is published word for word in a public GitHub issue.
+          Anyone who has the receipt link can also read the text. To ask us to delete an idea, use
+          the contact address below.
+        </p>
+        <p>
+          <strong>Likes.</strong> The like button on blog posts sends our like Worker only the post
+          slug, to fetch the count and to add your like. We keep an anonymous count for each post. A
+          flag in your own browser's storage remembers that you liked it.
         </p>
 
         <h2>Hosting</h2>

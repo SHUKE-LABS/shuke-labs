@@ -120,6 +120,45 @@ test('ideas page: company scope, form wired to the endpoint', { skip: !hasDist &
   assert.doesNotMatch(html, /products\/my-ai-team/);
 });
 
+// Issue #215 — an accepted idea is published verbatim on GitHub, so the form
+// says so before the visitor can submit, and the privacy policy describes what
+// happens to idea text and likes. Whitespace is collapsed because the copy wraps.
+test('ideas form: publication notice and privacy link precede the submit button', { skip: !hasDist && 'dist/ not built' }, () => {
+  const html = read('ideas', 'index.html').replace(/\s+/g, ' ');
+  const section = html.match(/<section[^>]*id="submit-idea".*?<\/section>/)?.[0] ?? '';
+  assert.ok(section, '#submit-idea section found');
+  const submitAt = section.search(/<button[^>]*type="submit"/);
+  assert.ok(submitAt > 0, 'submit button found');
+  const beforeSubmit = section.slice(0, submitAt);
+  assert.match(beforeSubmit, /published word for word as a public GitHub issue/);
+  assert.match(beforeSubmit, /leave out personal or confidential details/);
+  assert.match(beforeSubmit, /href="\/privacy"/);
+});
+
+test('privacy policy: covers idea submissions and likes', { skip: !hasDist && 'dist/ not built' }, () => {
+  const html = read('privacy', 'index.html').replace(/\s+/g, ' ');
+  const paragraph = (label) =>
+    html.match(new RegExp(`<p[^>]*> ?<strong[^>]*>${label}\\.</strong>.*?</p>`))?.[0] ?? '';
+
+  const ideas = paragraph('Ideas');
+  assert.ok(ideas, 'ideas paragraph found');
+  assert.match(ideas, /stores the idea text, a salted hash of the submitting IP, a timestamp/);
+  assert.match(ideas, /Stored ideas have no expiry/);
+  assert.match(ideas, /sends your IP address to Cloudflare Turnstile/);
+  assert.match(ideas, /store the IP only as the salted hash/);
+  assert.match(ideas, /AI model service reads the idea text/);
+  assert.match(ideas, /accepted, its text is published word for word in a public GitHub issue/);
+  assert.match(ideas, /receipt link can also read the text/);
+
+  const likes = paragraph('Likes');
+  assert.ok(likes, 'likes paragraph found');
+  assert.match(likes, /only the post slug/);
+  assert.match(likes, /anonymous count/);
+  assert.match(likes, /flag in your own browser/);
+
+  assert.doesNotMatch(html, /comment form is the exception/);
+});
+
 // Issue #191 — the generic comments component is enabled by product metadata
 // on Ferry's English page and mounted directly on its Chinese page. A product
 // that has not opted in must not inherit the form just because it uses the
