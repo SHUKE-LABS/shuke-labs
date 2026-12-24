@@ -32,7 +32,12 @@ const blogPosts = readdirSync(blogSource, { withFileTypes: true })
   .map((entry) => {
     const id = entry.name.slice(0, -'.md'.length);
     const source = readFileSync(join(blogSource, entry.name), 'utf8');
-    return { id, zhVersion: frontmatterValue(frontmatter(source), 'zhVersion') };
+    const meta = frontmatter(source);
+    return {
+      id,
+      lang: frontmatterValue(meta, 'lang') ?? 'en',
+      zhVersion: frontmatterValue(meta, 'zhVersion'),
+    };
   });
 
 const localZhPairs = blogPosts
@@ -480,6 +485,33 @@ test('blog language switcher: local zhVersion pairs link in both directions', { 
       languageLinkPattern(`/blog/${parent}`, 'English'),
       `${companion} must link back to ${parent}`,
     );
+  }
+});
+
+// Issue #252 — the byline follows the post's language.
+test('blog posts: byline date and reading time match the post language', { skip: !hasDist && 'dist/ not built' }, () => {
+  const byline = (id) => {
+    const html = read('blog', id, 'index.html');
+    const match = html.match(/<time datetime="([^"]+)"[^>]*>([^<]+)<\/time>\s*<span[^>]*>[^<]*<\/span>\s*<span[^>]*>([^<]+)<\/span>/);
+    assert.ok(match, `${id} byline found`);
+    const [, datetime, date, reading] = match;
+    return { datetime, date, reading };
+  };
+
+  const zh = byline('oncall-agent-zh');
+  assert.equal(zh.datetime, '2026-12-19T00:00:00.000Z');
+  assert.equal(zh.date, '2026年12月19日');
+  assert.match(zh.reading, /^约 [1-9]\d* 分钟读完$/);
+
+  const en = byline('oncall-agent');
+  assert.equal(en.datetime, '2026-12-19T00:00:00.000Z');
+  assert.equal(en.date, 'Dec 19, 2026');
+  assert.match(en.reading, /^[1-9]\d* min read$/);
+
+  for (const { id } of blogPosts.filter(({ lang }) => lang === 'zh')) {
+    const { date, reading } = byline(id);
+    assert.match(date, /^\d{4}年\d{1,2}月\d{1,2}日$/, `${id} date`);
+    assert.match(reading, /^约 [1-9]\d* 分钟读完$/, `${id} reading time`);
   }
 });
 
