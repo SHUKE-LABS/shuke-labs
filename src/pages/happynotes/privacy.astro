@@ -6,7 +6,7 @@ import Footer from '../../components/Footer.astro';
 const title = 'HappyNotes Privacy Policy';
 const description = 'How HappyNotes handles account, note, sync, and diagnostic data.';
 const contactEmail = 'dev@shukelabs.com';
-const lastUpdated = '7 December 2026';
+const lastUpdated = '25 December 2026';
 ---
 
 <BaseLayout title={title} description={description}>
@@ -24,7 +24,7 @@ const lastUpdated = '7 December 2026';
           <h2>我们处理哪些信息</h2>
           <ul>
             <li>
-              <strong>账户和登录：</strong>用户名、电子邮件地址、头像地址、账户创建时间、验证状态，以及密码登录所需的认证信息。头像可能是由电子邮件哈希生成的 Gravatar 图片；加载图片时，Gravatar（Automattic）可能按其政策收到该哈希和查看者的 IP 地址。Google 登录是可选的；若你选择它，我们会收到 Google 账户标识、电子邮件地址及 Google 是否已验证该邮箱，并用它们创建或关联 HappyNotes 账户。
+              <strong>账户和登录：</strong>用户名、电子邮件地址、头像地址、账户创建时间、验证状态，以及密码登录所需的认证信息。头像地址可能是由电子邮件哈希生成的 Gravatar 链接；我们保存该地址，但应用不会加载这张图片。公开笔记列表会随每位作者的笔记返回这个地址。Google 登录是可选的；若你选择它，我们会收到 Google 账户标识、电子邮件地址及 Google 是否已验证该邮箱，并用它们创建或关联 HappyNotes 账户。在 iOS 上，通过 Apple 登录同样是可选的；若你选择它，我们会收到 Apple 账户标识、电子邮件地址（可能是 Apple 的私密转发地址）及 Apple 是否已验证该邮箱，用它们创建或关联账户，并保存该账户标识和 Apple 签发的刷新令牌（refresh token）。
             </li>
             <li>
               <strong>笔记：</strong>笔记正文、Markdown 设置、标签、创建/修改/删除时间、公开或私密状态，以及用于记录同步结果的第三方帖子或消息编号。公开笔记可以被公开读取；私密笔记只通过需要登录的功能提供。
@@ -33,7 +33,10 @@ const lastUpdated = '7 December 2026';
               <strong>图片：</strong>你主动上传的图片会交给 HappyNotes 的图片上传服务处理，并生成图片链接。图片链接始终是公开 URL，与笔记是否设为私密无关；请勿上传你不愿公开的图片。
             </li>
             <li>
-              <strong>关联服务设置：</strong>只有在你主动关联账户并启用同步时，HappyNotes 才会处理 Telegram、Mastodon、饭否或 Ember 的账户设置、授权信息和同步目标。
+              <strong>关联服务设置：</strong>只有在你主动关联账户后，HappyNotes 才会为同步或导入处理 Telegram、Mastodon、饭否或 Ember 的账户设置、授权信息和同步目标。
+            </li>
+            <li>
+              <strong>历史导入：</strong>只有在你主动发起时，导入才会运行。HappyNotes 会从你已关联的饭否或 Mastodon 账户读取帖子和照片，并保存为私密笔记；同时保存一条导入任务记录，包括来源、账户、进度和最近一次错误。照片会重新托管到 HappyNotes 的图片服务；即使笔记是私密的，照片链接仍是公开 URL。
             </li>
             <li>
               <strong>搜索数据：</strong>若部署启用了语义搜索，笔记文本会送到我们自托管的 embedding 模型，生成用于搜索的向量，并留在我们控制的搜索基础设施中。笔记文本不会发送给第三方 AI 服务；语义搜索也可能被关闭，此时使用关键词搜索。
@@ -54,7 +57,7 @@ const lastUpdated = '7 December 2026';
 
           <h2>我们如何使用这些信息</h2>
           <p>
-            我们使用这些信息来创建和验证账户、保存和显示笔记、提供标签与搜索、生成公开笔记链接、执行你选择的同步、验证订阅权益、排查故障、维护服务，以及从备份恢复服务。只有在你关联相应账户并开启同步后，笔记才会发送到 Telegram、Mastodon、饭否或 Ember。
+            我们使用这些信息来创建和验证账户、保存和显示笔记、提供标签与搜索、生成公开笔记链接、执行你选择的同步和导入、验证订阅权益、排查故障、维护服务，以及从备份恢复服务。只有在你关联相应账户并开启同步后，笔记才会发送到 Telegram、Mastodon、饭否或 Ember。
           </p>
 
           <h2>公开笔记和第三方服务</h2>
@@ -62,7 +65,7 @@ const lastUpdated = '7 December 2026';
             公开笔记会出现在 HappyNotes 的公开笔记列表中，也可由拥有链接的人读取。将笔记同步或发布到第三方服务后，副本受该服务自己的隐私政策和保留规则约束；删除 HappyNotes 账户不会自动删除已经发布到这些服务的副本。
           </p>
           <p>
-            HappyNotes API 运行在 RackNerd VPS 上并位于 Cloudflare 后方。图片上传和图片托管使用 Microsoft Azure。Cloudflare、RackNerd、Microsoft Azure、Gravatar（Automattic）、Google、Apple 以及你选择连接的同步服务，可能按各自的服务条款处理为提供服务所需的技术数据。
+            HappyNotes API 运行在 RackNerd VPS 上并位于 Cloudflare 后方。图片上传和图片托管使用 Microsoft Azure。Cloudflare、RackNerd、Microsoft Azure、Google、Apple 以及你选择连接的同步服务，可能按各自的服务条款处理为提供服务所需的技术数据。
           </p>
 
           <h2>存储地点和保留期限</h2>
@@ -71,9 +74,14 @@ const lastUpdated = '7 December 2026';
           </p>
 
           <h2>删除账户</h2>
-          <!-- Account deletion implementation tracked by SHUKE-LABS/HappyNotes.Api#141 (closed; confirm it is in the released app). -->
           <p>
             你可以在应用内删除账户。确认后，账户及其所有笔记会立即删除；数据库备份中的副本会在最多 30 天内随备份到期而消失。已经发布到 Telegram、Mastodon、饭否或 Ember 等服务的副本，需要你按照相应服务的功能另行删除。
+          </p>
+          <p>
+            图片文件不会随账户删除，包括你上传的图片和导入时重新托管的照片：图片存储没有记录文件属于哪个账户，因此这些公开链接可能仍可访问。
+          </p>
+          <p>
+            如果你曾通过 Apple 登录，删除账户时 HappyNotes 会请求 Apple 撤销已保存的刷新令牌，但不保证撤销成功；撤销失败不会阻止账户删除。
           </p>
 
           <h2>儿童</h2>
@@ -95,7 +103,7 @@ const lastUpdated = '7 December 2026';
           <h2>What we process</h2>
           <ul>
             <li>
-              <strong>Account and sign-in data:</strong> username, email address, avatar URL, account creation time, verification status, and the authentication data needed for password sign-in. The avatar may be a Gravatar image built from a hash of your email; when the image loads, Gravatar (Automattic) may receive that hash and the viewer's IP under its own policy. Google sign-in is optional; if you choose it, we receive your Google account identifier, email address, and whether Google has verified it, and use them to create or link your HappyNotes account.
+              <strong>Account and sign-in data:</strong> username, email address, avatar URL, account creation time, verification status, and the authentication data needed for password sign-in. The avatar URL may be a Gravatar link built from a hash of your email; we store that URL, but the app does not load the image. The public notes listing returns that URL with each author's notes. Google sign-in is optional; if you choose it, we receive your Google account identifier, email address, and whether Google has verified it, and use them to create or link your HappyNotes account. On iOS, Sign in with Apple is also optional; if you choose it, we receive your Apple account identifier, email address (which may be an Apple private relay address), and whether Apple has verified it, use them to create or link your account, and store that identifier and a refresh token issued by Apple.
             </li>
             <li>
               <strong>Notes:</strong> note content, Markdown setting, tags, created/updated/deleted times, public or private status, and third-party post or message IDs used to track sync results. Public notes can be read publicly; private notes are served only through authenticated features.
@@ -104,7 +112,10 @@ const lastUpdated = '7 December 2026';
               <strong>Images:</strong> images that you choose to upload are processed by HappyNotes's image uploader and produce image URLs. Image URLs are always public, regardless of the note's visibility; do not upload an image you would not want to publish.
             </li>
             <li>
-              <strong>Linked-service settings:</strong> only when you link an account and enable sync, HappyNotes processes account settings, authorization data, and destinations for Telegram, Mastodon, Fanfou, or Ember.
+              <strong>Linked-service settings:</strong> only after you link an account, HappyNotes processes account settings, authorization data, and destinations for Telegram, Mastodon, Fanfou, or Ember, for sync or import.
+            </li>
+            <li>
+              <strong>History import:</strong> an import runs only when you start it. HappyNotes reads posts and photos from the Fanfou or Mastodon account you linked and saves them as private notes. It also stores an import job record with the source, account, progress, and last error. Photos are re-hosted at public image URLs, even though the notes are private.
             </li>
             <li>
               <strong>Search data:</strong> when semantic search is enabled in the deployment, note text is sent to our self-hosted embedding model to produce search vectors, which remain in infrastructure we control. Note text is not sent to a third-party AI service. Semantic search may be disabled, in which case keyword search is used.
@@ -125,7 +136,7 @@ const lastUpdated = '7 December 2026';
 
           <h2>How we use it</h2>
           <p>
-            We use this information to create and authenticate accounts, store and display notes, provide tags and search, create public note links, perform the syncs you choose, verify subscription entitlements, troubleshoot, operate the service, and restore it from backups. Notes are sent to Telegram, Mastodon, Fanfou, or Ember only after you link the relevant account and enable sync.
+            We use this information to create and authenticate accounts, store and display notes, provide tags and search, create public note links, perform the syncs and imports you choose, verify subscription entitlements, troubleshoot, operate the service, and restore it from backups. Notes are sent to Telegram, Mastodon, Fanfou, or Ember only after you link the relevant account and enable sync.
           </p>
 
           <h2>Public notes and third parties</h2>
@@ -133,7 +144,7 @@ const lastUpdated = '7 December 2026';
             Public notes appear in HappyNotes's public notes listing and can also be read by anyone who has the link. Once a note is synced or posted to a third-party service, the copy is governed by that service's own privacy policy and retention rules; deleting your HappyNotes account does not automatically delete copies already posted there.
           </p>
           <p>
-            The HappyNotes API runs on a RackNerd VPS behind Cloudflare. Image upload and image hosting use Microsoft Azure. Cloudflare, RackNerd, Microsoft Azure, Gravatar (Automattic), Google, Apple, and any sync service you connect may process the technical data needed to provide their services under their own terms.
+            The HappyNotes API runs on a RackNerd VPS behind Cloudflare. Image upload and image hosting use Microsoft Azure. Cloudflare, RackNerd, Microsoft Azure, Google, Apple, and any sync service you connect may process the technical data needed to provide their services under their own terms.
           </p>
 
           <h2>Locations and retention</h2>
@@ -142,9 +153,14 @@ const lastUpdated = '7 December 2026';
           </p>
 
           <h2>Account deletion</h2>
-          <!-- Account deletion implementation tracked by SHUKE-LABS/HappyNotes.Api#141 (closed; confirm it is in the released app). -->
           <p>
             You can delete your account in the app. After confirmation, the account and all of its notes are deleted immediately; copies in database backups expire as those backups age out, within 30 days. Copies already posted to Telegram, Mastodon, Fanfou, Ember, or another connected service must be deleted through that service.
+          </p>
+          <p>
+            Uploaded image files are not removed with the account. This includes photos re-hosted by an import. Image storage does not record which account a file belongs to, so those public URLs may keep working.
+          </p>
+          <p>
+            If you used Sign in with Apple, HappyNotes asks Apple to revoke the stored refresh token when you delete the account. We cannot promise that the revocation succeeds; a failed revocation does not stop the deletion.
           </p>
 
           <h2>Children</h2>
