@@ -7,6 +7,8 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://shukelabs.com',
   integrations: [sitemap()],
+  // Shiki's default theme, `github-dark`, renders comments below WCAG AA contrast.
+  markdown: { shikiConfig: { theme: 'github-dark-default' } },
   vite: {
     // `tailwindcss()` returns a vite.Plugin typed against @tailwindcss/vite's
     // bundled Vite 8, structurally incompatible with Astro's nested Vite 6
