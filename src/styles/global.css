@@ -20,6 +20,8 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* Clears the 65px sticky header (Nav.astro) when a link targets an id. */
+    scroll-padding-top: 5rem;
   }
 
   body {
