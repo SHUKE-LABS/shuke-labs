@@ -60,11 +60,16 @@ that is acceptable for this scale.
 
 On load the control fetches the live count and renders it. On click it:
 
-1. checks a per-slug `localStorage` flag (`like:<slug>`); if set, does nothing
-   (same-browser re-likes suppressed),
+1. checks a per-slug `localStorage` flag (`like:<slug>`); if set, or if a like
+   `POST` is still running, does nothing (same-browser re-likes suppressed),
 2. sets the flag, flips the heart to the filled/liked state,
 3. renders an optimistic +1, then `POST`s and reconciles to the Worker's
    authoritative count.
+
+If the `POST` fails (network error or non-2xx), the control undoes steps 2 and 3:
+it clears the flag, returns the heart and `aria-pressed` to the unliked state, and
+restores the previous count. The next click sends a new `POST`. A 2xx response
+with an unreadable body was counted, so it is not undone.
 
 ## Anti-abuse (v1)
 

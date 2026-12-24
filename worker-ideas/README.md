@@ -71,6 +71,14 @@ Then, on the site side, set the **public** Turnstile site key in
 `src/config/site.ts` (`TURNSTILE_SITE_KEY`) and flip `IDEA_SUBMISSION_ENABLED`
 to `true` to reveal the form. See [`../docs/idea-intake.md`](../docs/idea-intake.md).
 
+## Tests
+
+From the repository root (also gated in CI):
+
+```bash
+node --test worker-ideas/test/*.test.mjs
+```
+
 ## Verify
 
 ```bash

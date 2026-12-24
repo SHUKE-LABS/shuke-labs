@@ -61,6 +61,9 @@ a bare yes/no — so the shareable artefact carries *why*:
 | Decision         | at audit    | `pending` until #100 writes it                    |
 | Reason           | at audit    | the authored accept/reject reason                 |
 
+The heading and subtitle follow `Status`: `pending` (including a deferred idea)
+says the idea is in the review queue; `accepted` and `rejected` state that result.
+
 The receipt always states that **merges are autonomous** — gated by an
 independent review and a green test suite, not a human sign-off — and that
 acceptance only queues an idea for consideration, not a commitment to ship;

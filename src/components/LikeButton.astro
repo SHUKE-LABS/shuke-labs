@@ -1,8 +1,9 @@
 ---
 // Anonymous global like control (issue #93). Renders a heart + numeric count;
 // the inline script fetches the live count from the standalone Worker on load,
-// increments on click with an optimistic +1, and uses a per-slug localStorage
-// flag to drive the liked state and suppress same-browser re-likes.
+// increments on click with an optimistic +1 (undone if the POST fails), and uses
+// a per-slug localStorage flag to drive the liked state and suppress
+// same-browser re-likes.
 import { LIKE_ENDPOINT } from '../config/site';
 
 interface Props {
@@ -59,7 +60,7 @@ const { slug } = Astro.props;
       button.setAttribute('aria-pressed', String(liked));
       // Fill the heart when liked; outline otherwise.
       if (heartEl) heartEl.setAttribute('fill', liked ? 'currentColor' : 'none');
-      if (liked) button.classList.add('text-accent');
+      button.classList.toggle('text-accent', liked);
     };
 
     const alreadyLiked = () => {
@@ -70,18 +71,27 @@ const { slug } = Astro.props;
       }
     };
 
+    // While a like POST is running, `restoreText` is the count to put back if it
+    // fails.
+    let pending = false;
+    let restoreText = '';
+
     setLiked(alreadyLiked());
 
     // Render the current global count on load.
     fetch(url)
       .then((r) => (r.ok ? (r.json() as Promise<LikeResponse>) : null))
       .then((data) => {
-        if (data) render(data.count);
+        if (!data) return;
+        if (pending) restoreText = String(data.count);
+        else render(data.count);
       })
       .catch(() => {});
 
     button.addEventListener('click', () => {
-      if (alreadyLiked()) return; // same-browser re-like suppressed
+      if (pending || alreadyLiked()) return; // same-browser re-like suppressed
+      pending = true;
+      restoreText = countEl?.textContent ?? '';
       try {
         localStorage.setItem(storageKey, '1');
       } catch {}
@@ -92,11 +102,25 @@ const { slug } = Astro.props;
       render(optimistic + 1);
 
       fetch(url, { method: 'POST' })
-        .then((r) => (r.ok ? (r.json() as Promise<LikeResponse>) : null))
+        .then((r) => {
+          if (!r.ok) throw new Error(`like failed: ${r.status}`);
+          // A 2xx was counted, so an unreadable body is not a failure.
+          return (r.json() as Promise<LikeResponse>).catch(() => null);
+        })
         .then((data) => {
           if (data) render(data.count);
         })
-        .catch(() => {});
+        .catch(() => {
+          // Not counted: undo the like so the visitor can try again.
+          try {
+            localStorage.removeItem(storageKey);
+          } catch {}
+          setLiked(false);
+          if (countEl) countEl.textContent = restoreText;
+        })
+        .finally(() => {
+          pending = false;
+        });
     });
   }
 

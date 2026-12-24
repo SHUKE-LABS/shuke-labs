@@ -123,11 +123,29 @@ function escapeHtml(text) {
     .replace(/'/g, '&#39;');
 }
 
+// Receipt heading and subtitle per submission status. A deferred idea keeps
+// status 'pending', so it reads as still queued.
+const RECEIPT_COPY = {
+  pending: {
+    heading: 'Your idea is in the review queue',
+    sub: 'This is a mechanical receipt. Review is asynchronous — bookmark this page; it fills in as the review runs.',
+  },
+  accepted: {
+    heading: 'Your idea was accepted',
+    sub: 'The review is finished. The reason is below.',
+  },
+  rejected: {
+    heading: 'Your idea was not accepted',
+    sub: 'The review is finished. The reason is below.',
+  },
+};
+
 // The public receipt. Audit-owned fields (security verdict, scope reason,
 // decision, authored reason) render as "pending" until the audit ticket writes
 // them via /internal/verdict — so the shareable receipt shows *why*, not just a
 // bare yes/no, once the review runs.
 function receiptHtml(row) {
+  const copy = RECEIPT_COPY[row.status] ?? RECEIPT_COPY.pending;
   const pending = '<span style="color:#b45309">pending review</span>';
   const field = (label, value) =>
     `<tr><th style="text-align:left;padding:6px 16px 6px 0;vertical-align:top;color:#6b7280;font-weight:600">${label}</th>` +
@@ -151,8 +169,8 @@ function receiptHtml(row) {
 </head>
 <body>
 <main>
-  <h1>Your idea is in the review queue</h1>
-  <p class="sub">This is a mechanical receipt. Review is asynchronous — bookmark this page; it fills in as the review runs.</p>
+  <h1>${copy.heading}</h1>
+  <p class="sub">${copy.sub}</p>
   <table>
     ${field('Submitted', row.created_at)}
     ${field('Input hash', row.input_hash)}
@@ -200,7 +218,12 @@ export default {
     const receiptMatch = pathname.match(/^\/idea\/([^/]+)\/?$/);
     if (receiptMatch) {
       if (request.method !== 'GET') return receiptNotFound();
-      const id = decodeURIComponent(receiptMatch[1]);
+      let id;
+      try {
+        id = decodeURIComponent(receiptMatch[1]);
+      } catch {
+        return receiptNotFound();
+      }
       const row = await env.DB.prepare('SELECT * FROM submissions WHERE id = ?')
         .bind(id)
         .first();
