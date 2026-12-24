@@ -57,4 +57,6 @@ This does not mean a receipt never needs a placeholder. It means the placeholder
 
 ## Verify
 
-The source material is the [my-ai-team issue #6386](https://github.com/SHUKE-LABS/my-ai-team/issues/6386) and its [merged PR #6395](https://github.com/SHUKE-LABS/my-ai-team/pull/6395), merged on 2026-12-07. The implementation and tests live in `lib/mat-core/backends/agy.sh`, `lib/mat-tmux/statusline.sh`, and `test/statusline-regression.sh`.
+The my-ai-team repository is private, so the references below are plain text, not links.
+
+The source material is the my-ai-team issue #6386 and its merged PR #6395, merged on 2026-12-07. The implementation and tests live in `lib/mat-core/backends/agy.sh`, `lib/mat-tmux/statusline.sh`, and `test/statusline-regression.sh`.

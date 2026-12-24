@@ -308,6 +308,19 @@ test('no products/my-ai-team route reference outside blog content', () => {
   assert.equal(rc, 1, `grep failed (rc ${rc})`);
 });
 
+// Issue #218: my-ai-team is a private repository, so a link to it is a 404 for
+// readers. Posts cite it as plain text. GitHub paths are case-insensitive, hence
+// -i; the trailing boundary leaves other my-ai-team-* repositories alone.
+test('content carries no link to the private my-ai-team repository', () => {
+  const { rc, out } = grepSearch([
+    '-rniE',
+    'github\\.com/SHUKE-LABS/my-ai-team([/)#?]|$)',
+    join(root, 'src', 'content'),
+  ]);
+  if (rc === 0) assert.fail(`private repository links found:\n${out.trim()}`);
+  assert.equal(rc, 1, `grep failed (rc ${rc})`);
+});
+
 // The blog index lists each project's posts newest first.
 test('blog index: posts within each project group are newest first', { skip: !hasDist && 'dist/ not built' }, () => {
   const html = read('blog', 'index.html');

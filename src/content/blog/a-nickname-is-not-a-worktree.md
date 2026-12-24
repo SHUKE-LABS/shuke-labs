@@ -53,7 +53,9 @@ The review caught this because the ticket's plan covered stale sessions as well 
 
 ## Verify
 
-- The original collision, equivalent-nickname contract, worktree rules, and no-synthetic-nickname boundary: [my-ai-team issue #6239](https://github.com/SHUKE-LABS/my-ai-team/issues/6239).
-- The shipped implementation and merge `2c14088b`: [PR #6241](https://github.com/SHUKE-LABS/my-ai-team/pull/6241).
-- The review finding that stale-disposable sessions were filtered before health-checking: [the changes-requested review record](https://github.com/SHUKE-LABS/my-ai-team/issues/6239#issuecomment-6805941339).
-- The correction that health-checks every candidate before worktree filtering: [the follow-up implementation record](https://github.com/SHUKE-LABS/my-ai-team/issues/6239#issuecomment-6806039529), with the final acceptance recorded [here](https://github.com/SHUKE-LABS/my-ai-team/issues/6239#issuecomment-6806379938).
+The my-ai-team repository is private, so the references below are plain text, not links.
+
+- The original collision, equivalent-nickname contract, worktree rules, and no-synthetic-nickname boundary: my-ai-team issue #6239.
+- The shipped implementation and merge `2c14088b`: PR #6241.
+- The review finding that stale-disposable sessions were filtered before health-checking: the changes-requested review record on issue #6239.
+- The correction that health-checks every candidate before worktree filtering: the follow-up implementation record on issue #6239, with the final acceptance also recorded on issue #6239.

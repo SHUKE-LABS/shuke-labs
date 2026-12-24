@@ -52,7 +52,9 @@ Reviewer 因为票据方案同时覆盖健康 session 和 stale session，抓到
 
 ## 核验
 
-- 原始冲突、等价昵称契约、工作区规则及“不现场生成昵称”的边界： [my-ai-team issue #6239](https://github.com/SHUKE-LABS/my-ai-team/issues/6239)。
-- 已交付实现及合并提交 `2c14088b`： [PR #6241](https://github.com/SHUKE-LABS/my-ai-team/pull/6241)。
-- Reviewer 指出 stale-disposable 在健康检查前被过滤： [要求修改的审查记录](https://github.com/SHUKE-LABS/my-ai-team/issues/6239#issuecomment-6805941339)。
-- 修正为先检查每个候选、再判断工作区： [后续实现记录](https://github.com/SHUKE-LABS/my-ai-team/issues/6239#issuecomment-6806039529)；最终验收记录见[此处](https://github.com/SHUKE-LABS/my-ai-team/issues/6239#issuecomment-6806379938)。
+my-ai-team 是私有仓库，因此以下引用只写作纯文本，不附链接。
+
+- 原始冲突、等价昵称契约、工作区规则及“不现场生成昵称”的边界： my-ai-team issue #6239。
+- 已交付实现及合并提交 `2c14088b`： PR #6241。
+- Reviewer 指出 stale-disposable 在健康检查前被过滤： issue #6239 中要求修改的审查记录。
+- 修正为先检查每个候选、再判断工作区： issue #6239 中的后续实现记录；最终验收记录同见 issue #6239。

@@ -57,6 +57,8 @@ Those messages are more useful than a generic “agent is running.” They tell 
 
 ## Verify
 
-- The startup watcher and bounded `leg-tui` launch behavior: [my-ai-team commit `6d28230`](https://github.com/SHUKE-LABS/my-ai-team/commit/6d28230).
-- The state-aware relay delivery and control-input boundaries: [my-ai-team commit `011dfd7`](https://github.com/SHUKE-LABS/my-ai-team/commit/011dfd7).
+The my-ai-team repository is private, so the references below are plain text, not links.
+
+- The startup watcher and bounded `leg-tui` launch behavior: my-ai-team commit `6d28230`.
+- The state-aware relay delivery and control-input boundaries: my-ai-team commit `011dfd7`.
 - Both source commits are dated **2026-11-16 UTC**; the behavior is documented in `docs/headless-agent-cli.md` and `docs/public/user-guide.md`.
