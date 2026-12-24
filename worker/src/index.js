@@ -8,7 +8,7 @@
 //   POST /like/:slug -> { slug, count }   atomic increment, returns new count
 //
 // The slug is the Astro content-collection id (the post filename without
-// extension) — see docs/like-counter.md.
+// extension) — see docs/like-counter.md. Any other shape is a 404 (#238).
 
 // Origin -> environment. Only these two origins are recognised; anything else
 // (including a same-origin curl with no Origin header) is rejected, which is
@@ -18,6 +18,10 @@ const ORIGIN_ENV = new Map([
   ['https://shukelabs.com', 'prod'],
   ['https://beta.shukelabs.com', 'beta'],
 ]);
+
+// Matched against the raw path, with no decoding: a valid slug never needs
+// percent-encoding, so an encoded one, malformed or not, is simply not a slug.
+const LIKE_PATH = /^\/like\/([a-z0-9-]{1,100})\/?$/;
 
 function corsHeaders(origin) {
   const headers = {
@@ -62,12 +66,11 @@ export default {
       return json({ error: 'forbidden' }, 403, origin);
     }
 
-    // Route: /like/:slug — slug may contain any non-slash characters.
-    const match = pathname.match(/^\/like\/([^/]+)\/?$/);
+    const match = pathname.match(LIKE_PATH);
     if (!match) {
       return json({ error: 'not found' }, 404, origin);
     }
-    const slug = decodeURIComponent(match[1]);
+    const slug = match[1];
 
     if (request.method === 'GET') {
       const row = await env.DB.prepare(

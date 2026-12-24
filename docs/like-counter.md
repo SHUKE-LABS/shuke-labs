@@ -45,7 +45,8 @@ blog post page (prod or beta)
 The increment is a single `INSERT ... ON CONFLICT(env, slug) DO UPDATE SET count
 = count + 1 RETURNING count`, so concurrent likes never lose a write. `env` comes
 from the request Origin. CORS allows the prod and beta origins only; any other
-Origin (or none) gets `403`.
+Origin (or none) gets `403`. A slug is 1–100 lowercase ASCII letters, digits, or
+hyphens; anything else gets `404` without touching the database.
 
 ## The slug ↔ post mapping
 
@@ -54,7 +55,8 @@ filename under `src/content/blog/` without its extension (e.g.
 `manifesto-why-this-blog`). The post page passes it as `post.id`
 (`<LikeButton slug={post.id} />`), which is the same value used for the post's
 own `/blog/:slug` route. Rename a post file and its counter resets (a new key);
-that is acceptable for this scale.
+that is acceptable for this scale. The Worker's tests check that every post
+filename fits the slug rule, so a name the counter would reject fails CI.
 
 ## Client behaviour
 
@@ -83,7 +85,8 @@ with an unreadable body was counted, so it is not undone.
 localStorage dedup **only**. The endpoint is still curl-able by anyone who
 passes a recognised `Origin` header (the Origin gate is environment routing, not
 auth) and has no per-IP or rate limiting — an accepted tradeoff for a small blog.
-Hardening is out of scope for v1; revisit if abuse appears.
+The slug rule bounds the shape and length of a key, not how many a script can
+invent. Further hardening is out of scope for v1; revisit if abuse appears.
 
 ## Engagement signal by topic source
 
@@ -98,6 +101,6 @@ excluded. It is a rough signal, and there is no analytics pipeline.
 ## Deploy
 
 The Worker is provisioned and deployed independently of the site — see
-[`../worker/README.md`](../worker/README.md). Provisioning shuke's D1 database,
-running `wrangler deploy`, and pointing `like.shukelabs.com` DNS are one-time
-operator steps on the Cloudflare account.
+[`../worker/README.md`](../worker/README.md). The D1 database is provisioned;
+`wrangler deploy` is an operator step on the Cloudflare account, and binds
+`like.shukelabs.com`.

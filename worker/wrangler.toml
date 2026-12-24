@@ -11,10 +11,9 @@ routes = [
 ]
 
 # Single D1 counter store; rows are namespaced by (env, slug) so beta and prod
-# stay isolated without a second database (#97). Fill database_id after
-# `wrangler d1 create shukelabs-like` (README step 1); the binding name DB is
-# what src/index.js reads as env.DB.
+# stay isolated without a second database (#97). The binding name DB is what
+# src/index.js reads as env.DB.
 [[d1_databases]]
 binding = "DB"
 database_name = "shukelabs-like"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "d4fa2362-be2f-48c7-bf40-8e5e88a25c13"

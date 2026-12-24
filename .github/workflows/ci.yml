@@ -32,4 +32,4 @@ jobs:
       # Unit tests plus site-contract tests; the latter assert the built
       # dist/ output, so they run after Build.
       - name: Tests
-        run: node --test audit/test/*.test.mjs worker-comments/test/*.test.mjs worker-ideas/test/*.test.mjs
+        run: node --test audit/test/*.test.mjs worker/test/*.test.mjs worker-comments/test/*.test.mjs worker-ideas/test/*.test.mjs
