@@ -172,6 +172,18 @@ test('privacy policy: covers idea submissions and likes', { skip: !hasDist && 'd
   assert.doesNotMatch(html, /comment form is the exception/);
 });
 
+// Issue #233 — the like control is built hidden; the client shows it once the
+// counter answers (audit/test/like-button.test.mjs covers that behaviour).
+test('blog posts: the like block is built hidden', { skip: !hasDist && 'dist/ not built' }, () => {
+  assert.ok(blogPosts.length > 0, 'expected at least one blog post');
+  for (const { id } of blogPosts) {
+    const html = read('blog', id, 'index.html');
+    const wrapper = html.match(/<div\b([^>]*)>\s*<button\b[^>]*class="like-button\b/);
+    assert.ok(wrapper, `${id}: like block found`);
+    assert.match(wrapper[1], /\shidden(?=[\s=]|$)/, `${id}: like block must be hidden`);
+  }
+});
+
 // Issue #191 — the generic comments component is enabled by product metadata
 // on Ferry's English page and mounted directly on its Chinese page. A product
 // that has not opted in must not inherit the form just because it uses the
