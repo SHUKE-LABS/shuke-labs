@@ -623,7 +623,11 @@ test('NewWords page: practice modes, Speak limits, saving, privacy link, platfor
     'Context loss — words are saved with bare definitions; NewWords saves each one with an AI explanation and example sentences',
   );
   assert.doesNotMatch(text, /saved immediately/i);
-  assert.doesNotMatch(text, /sentences? (where |in which |that )?you (first |originally )?(heard|saw|met|read|found|encountered)\b/i);
+  const keepsOwnSentence = /\bsentences?\b[^.;]{0,20}?\b(you|users?|learners?)\b[^.;]{0,20}?\b(hear|heard|see|saw|meet|met|read|find|found|encounter|encountered|came across)\b/i;
+  for (const claim of ['the sentence you first heard them in', 'the sentence where the user met a word', 'sentences in which you encountered it']) {
+    assert.match(claim, keepsOwnSentence);
+  }
+  assert.doesNotMatch(text, keepsOwnSentence);
 
   const privacy = sectionPart(html, 'privacy', /<h2\b/);
   assert.match(plainText(privacy), /speech recognizer, which may send audio to the platform vendor/);
