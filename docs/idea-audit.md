@@ -61,7 +61,7 @@ The judgement scores three axes and derives the decision:
 | Axis | Values | Reject if |
 | ---- | ------ | --------- |
 | security | `benign` / `abuse` | `abuse` |
-| scope | `in-scope` / `out-of-scope` (my-ai-team) | `out-of-scope` |
+| scope | `in-scope` / `out-of-scope` (SHUKE Labs products, agent workflow, site/blog, idea pipeline) | `out-of-scope` |
 | value | `worth` / `thin` | `thin` |
 
 `parseVerdict` is **fail-closed**: empty, garbled, unknown-enum, or internally

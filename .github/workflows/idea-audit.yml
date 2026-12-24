@@ -4,9 +4,9 @@ name: Idea audit (scheduled)
 # autonomous audit: read pending submissions from the intake Worker, run one
 # Claude judgement per item (security -> scope -> value -> acceptance quota),
 # write the verdict back to the receipt store, and on accept mint a
-# delivery-ready public issue. Durable by construction — no local session, no
-# long-lived PAT: issues are created with the built-in GITHUB_TOKEN. The
-# permanent human merge gate is untouched; this only relabels/creates issues.
+# raw-report public issue. Durable by construction — no local session, no
+# long-lived PAT: issues are created with the built-in GITHUB_TOKEN. The audit
+# never merges; it only creates issues.
 
 on:
   schedule:

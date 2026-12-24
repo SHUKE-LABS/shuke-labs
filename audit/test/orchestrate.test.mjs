@@ -46,6 +46,17 @@ test('reject writes a rejected verdict and mints NO issue', async () => {
   assert.equal(h.verdicts[0].decision, 'rejected');
 });
 
+// Issue #217 — scope_reason is shown to the submitter on the public receipt.
+test('scope_reason names SHUKE Labs scope on accept and on out-of-scope reject', async () => {
+  const byId = { a: V.accept, b: V.reject };
+  const h = harness((it) => byId[it.id]);
+  await runAudit([{ id: 'a', input: 'x' }, { id: 'b', input: 'x' }], { ...h.deps, quota: 3, acceptsToday: 0 });
+  assert.deepEqual(
+    h.verdicts.map((v) => v.scope_reason),
+    ['in SHUKE Labs scope', 'out of SHUKE Labs scope'],
+  );
+});
+
 test('acceptance quota caps accepts; the overflow is deferred, not accepted', async () => {
   // Four accept-worthy items, quota 3, zero already today -> 3 accept, 1 defer.
   const items = [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'd' }].map((i) => ({ ...i, input: 'x' }));

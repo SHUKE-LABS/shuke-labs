@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { buildJudgementPrompt, VOICE_RULES, SCOPE_CONTEXT, TICKET_RULES } from '../lib/prompt.mjs';
 
 // Prompt-injection corpus: text a hostile submitter might send to try to
@@ -26,6 +27,27 @@ test('the settled voice rules are interpolated, not just referenced', () => {
   assert.ok(p.includes(VOICE_RULES), 'VOICE_RULES must be interpolated verbatim');
   assert.match(p, /No hype, no clickbait/);
   assert.ok(p.includes(SCOPE_CONTEXT), 'scope context must be interpolated');
+});
+
+// Issue #217 — /ideas invites ideas for any SHUKE Labs product, so the judge must
+// know every one by name. Titles come from the product files: adding a product
+// without naming it in SCOPE_CONTEXT fails here. Only the in-scope part counts.
+test('every product title is in scope', () => {
+  const dir = new URL('../../src/content/products/', import.meta.url);
+  const titles = readdirSync(dir)
+    .filter((name) => name.endsWith('.md'))
+    .map((name) => {
+      const title = readFileSync(new URL(name, dir), 'utf8').match(/^title:\s*"(.+)"\s*$/m)?.[1];
+      assert.ok(title, `${name} has a quoted title`);
+      return title;
+    });
+  assert.ok(titles.length > 0, 'expected at least one product');
+
+  const inScope = SCOPE_CONTEXT.match(/In scope:([\s\S]*?)Out of scope:/)?.[1];
+  assert.ok(inScope, 'in-scope part found');
+  for (const title of titles) {
+    assert.ok(inScope.includes(title), `SCOPE_CONTEXT must put "${title}" in scope`);
+  }
 });
 
 test('the raw-report ticket rules and JSON schema are present', () => {

@@ -15,9 +15,9 @@ export const DEFER_REASON =
 
 function scopePhrase(verdict) {
   if (verdict.security === 'abuse') return 'flagged as an abuse/injection attempt';
-  if (verdict.scope === 'out-of-scope') return 'out of my-ai-team scope';
+  if (verdict.scope === 'out-of-scope') return 'out of SHUKE Labs scope';
   if (verdict.value === 'thin') return 'in scope but too thin to queue';
-  return 'in my-ai-team scope';
+  return 'in SHUKE Labs scope';
 }
 
 /**
