@@ -223,6 +223,16 @@ test('nav: no Pricing link, Submit an idea targets /ideas', { skip: !hasDist && 
   assert.match(nav, /href="\/ideas"/);
 });
 
+// Issue #236 AC4 — phones get no GitHub link in the header, so the footer must
+// keep one.
+test('GitHub link: hidden in the header below sm, present in the footer', { skip: !hasDist && 'dist/ not built' }, () => {
+  const html = read('index.html');
+  const githubLink = /<a\b[^>]*href="https:\/\/github\.com\/SHUKE-LABS"[^>]*>/;
+  const headerLink = html.match(/<nav[\s\S]*?<\/nav>/)?.[0].match(githubLink)?.[0] ?? '';
+  assert.match(headerLink, /class="hidden sm:inline /);
+  assert.match(html.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? '', githubLink);
+});
+
 // AC4 — the schema has optional `site`, and the My AI Team card links out
 // externally instead of to a local detail page.
 test('product schema carries optional site url', () => {
