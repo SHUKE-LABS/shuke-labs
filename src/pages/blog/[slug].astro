@@ -24,7 +24,7 @@ const { Content } = await render(post);
 
 const zhHref = zhVersion ? versionHref(zhVersion) : null;
 
-const dateFmt = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
+const dateFmt = new Intl.DateTimeFormat(lang, { dateStyle: 'medium' });
 const byline = author ?? 'SHUKE Labs';
 const { label: readingLabel } = readingTime(post.body ?? '', lang);
 

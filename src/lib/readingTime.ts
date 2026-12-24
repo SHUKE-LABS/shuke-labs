@@ -14,5 +14,6 @@ export function readingTime(body: string, lang: string): { minutes: number; labe
     lang === 'zh'
       ? Math.max(1, Math.round(cjkCount / CJK_CHARS_PER_MIN))
       : Math.max(1, Math.round(body.trim().split(/\s+/).filter(Boolean).length / WORDS_PER_MIN));
-  return { minutes, label: `${minutes} min read` };
+  const label = lang === 'zh' ? `约 ${minutes} 分钟读完` : `${minutes} min read`;
+  return { minutes, label };
 }
