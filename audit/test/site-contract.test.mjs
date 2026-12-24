@@ -599,3 +599,23 @@ test('Rewind page: supported sources, Claude Code-only fork, search, license bef
   assert.match(linuxLinks[0][1], /Intel or AMD/);
   assert.match(linuxLinks[1][1], /\bARM\b/);
 });
+
+// Issue #248 — the header is sticky, so the page needs a scroll offset taller
+// than it, or an in-page link leaves its heading hidden behind the header.
+test('in-page links: the scroll offset clears the sticky header', { skip: !hasDist && 'dist/ not built' }, () => {
+  const headerHeight = 65; // h-16 plus a 1px border, src/components/Nav.astro
+  const css = readdirSync(join(dist, '_astro'))
+    .filter((file) => file.endsWith('.css'))
+    .map((file) => read('_astro', file))
+    .join('\n');
+  const htmlRules = [...css.matchAll(/(?<=^|[{}])\s*html\s*\{([^}]*)\}/g)].map(([, body]) => body).join(';');
+  const [, size, unit] = htmlRules.match(/scroll-padding-top:\s*([\d.]+)(rem|px)/) ?? [];
+  assert.ok(size, 'the html rule must set scroll-padding-top');
+  const offset = Number(size) * (unit === 'rem' ? 16 : 1);
+  assert.ok(offset > headerHeight, `scroll-padding-top is ${offset}px, the header is ${headerHeight}px`);
+
+  // A scroll margin on the target would add to the page offset.
+  const products = read('index.html').match(/<section\b[^>]*id="products"[^>]*>/)?.[0];
+  assert.ok(products, 'products section found');
+  assert.doesNotMatch(products, /scroll-mt-/);
+});
