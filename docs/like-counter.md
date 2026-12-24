@@ -13,8 +13,8 @@ Worker** backed by **D1**, on a stable, host-independent URL
 **isolated per environment** (#97): the Worker resolves the environment from the
 request `Origin` (`prod` for `shukelabs.com`, `beta` for `beta.shukelabs.com`)
 and stores every count under `(env, slug)`. beta is a preview/review host, so
-its test-clicks must not inflate the prod count or #80's A/B signal — only the
-prod namespace counts toward display on `shukelabs.com` and toward #80.
+its test-clicks must not inflate the prod count — only the prod namespace counts
+toward display on `shukelabs.com`.
 
 A request with an unrecognised `Origin` — or none (e.g. a bare curl) — is
 rejected with `403`, which is what guarantees the prod namespace only ever
@@ -78,16 +78,15 @@ passes a recognised `Origin` header (the Origin gate is environment routing, not
 auth) and has no per-IP or rate limiting — an accepted tradeoff for a small blog.
 Hardening is out of scope for v1; revisit if abuse appears.
 
-## Engagement signal for the #80 A/B
+## Engagement signal by topic source
 
-Each published post records its topic-sourcing track in a `topicSource`
-(`agent | shuke`) frontmatter field (see the blog-cadence section of the
+A post can record who chose its topic in the `topicSource` (`agent | shuke`)
+frontmatter field. It dates from the #80 A/B test, which ran two weekly tracks;
+only the agent-sourced one still runs (see the blog-cadence section of the
 [README](../README.md)). Because the like counter is keyed by the same slug,
-`GET /like/:slug` from the **prod** origin gives a per-post engagement number
-that can be correlated with `topicSource` when comparing the two tracks — beta
-test-clicks are isolated (#97) and excluded. It is a noisy, qualitative signal —
-there is no analytics pipeline — but it turns #80's otherwise purely qualitative
-read into one with a real (if rough) number attached.
+`GET /like/:slug` from the **prod** origin gives a per-post number that can be
+compared across `topicSource` values; beta test-clicks are isolated (#97) and
+excluded. It is a rough signal, and there is no analytics pipeline.
 
 ## Deploy
 

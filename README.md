@@ -8,11 +8,13 @@ Live at [shukelabs.com](https://shukelabs.com).
 
 - My AI Team — Structured AI agent sessions in your terminal (commercial; [mat.shukelabs.com](https://mat.shukelabs.com))
 - My AI Team Cloud — Hosted My AI Team (in development)
-- Rewind — Navigate and explore your AI coding sessions (commercial; contact contact@shukelabs.com)
+- [Rewind](https://shukelabs.com/products/rewind) — Navigate and explore your AI coding sessions (commercial)
 - [Agent Quota Gateway](https://github.com/SHUKE-LABS/agent-quota-gateway) — Auto-rotate accounts, keep shipping
 - [Credential Gateway](https://github.com/SHUKE-LABS/credential-gateway) — Credentials outside your worktree, injected at runtime
 - [HappyNotes](https://happynotes.shukebeta.com) — Fast, durable note-taking
 - [NewWords](https://newwords.shukebeta.com) — Capture vocabulary, reinforce it with AI-generated stories
+- [TalkHelper](https://shukelabs.com/products/talkhelper) — Large offline captions for a family member who is hard of hearing
+- [Ferry](https://shukelabs.com/products/ferry) — An iOS client for proxy servers you provide
 
 ## Development
 
@@ -43,25 +45,18 @@ Full model, per-environment D1 bindings, and the one-time cutover runbook are in
 
 ## Blog cadence
 
-The blog runs a sustained weekly cadence driven by a cron GitHub Action
-(`.github/workflows/weekly-blog-cadence.yml`, Monday 09:00 UTC). Each week it
-mints two "本周文章" track issues for an A/B experiment on topic sourcing —
-does an agent-chosen or a shuke-chosen topic produce the better post?
+A cron GitHub Action (`.github/workflows/weekly-blog-cadence.yml`, Monday 09:00
+UTC) mints one agent-sourced "本周文章" issue a week (`本周文章:agent`). It opens
+`ready`; a delivery agent picks the topic and writes the post. Topics from shuke
+go to SHUKE-LABS/writing as briefs instead.
 
-- **Agent-sourced** (`本周文章:agent`) — opens `ready`; a delivery agent picks
-  the topic and writes the post.
-- **Shuke-sourced 命题** (`本周文章:命题`) — opens `blocked`; shuke assigns the
-  topic and marks it `ready`. The automation never promotes this track.
+A dedup guard skips the week while the previous issue is still open, so a slow
+week never piles up a backlog. The cron fires every week regardless of whether
+the prior week's post shipped, and can be triggered on demand via
+`workflow_dispatch`.
 
-A dedup guard skips a track whose previous issue is still open, so a slow week
-never piles up a backlog. The cron is self-healing — it fires every week
-regardless of whether the prior week's post shipped — and can be triggered
-on demand via `workflow_dispatch`.
-
-Each published post records its track in a non-rendered `topicSource`
-(`agent | shuke`) frontmatter field, so the two tracks stay filterable for
-comparison. Evaluation is shuke's qualitative read over several weeks; there is
-no analytics pipeline.
+A post can record who chose its topic in the non-rendered `topicSource`
+(`agent | shuke`) frontmatter field.
 
 ## Post likes
 
