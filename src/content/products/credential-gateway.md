@@ -16,8 +16,7 @@ app / agent
   ├─ HTTP       → localhost:8080/openai/…    → api.openai.com   (Authorization injected)
   ├─ MySQL      → localhost:3307 (no passwd) → real MySQL       (credentials injected at handshake)
   ├─ Redis      → localhost:6380 (no auth)   → real Redis       (AUTH injected)
-  ├─ PostgreSQL → localhost:5433 (no passwd) → real PostgreSQL  (MD5 / SCRAM-SHA-256 injected)
-  └─ Oracle     → localhost:1522 (no passwd) → real Oracle DB   (TNS/TTC auth injected)
+  └─ PostgreSQL → localhost:5433 (no passwd) → real PostgreSQL  (MD5 / SCRAM-SHA-256 injected)
 ```
 
 ## The problem
@@ -41,7 +40,7 @@ http:
     headers:
       Authorization: "Bearer sk-…"
 
-# MySQL — injects credentials at handshake
+# MySQL — injects credentials at handshake; upstream account must use mysql_native_password
 mysql:
   - listen: "127.0.0.1:3307"
     upstream: "real-db-host:3306"
@@ -62,17 +61,13 @@ postgres:
     user: dbuser
     password: "…"
     database: mydb
-
-# Oracle — TNS wire protocol with TTC O3LOG/O3AUTH injection
-oracle:
-  - listen: "127.0.0.1:1522"
-    upstream: "real-oracle-host:1521"
-    user: appuser
-    password: "…"
-    service: ORCLPDB1
 ```
 
-All five proxy types are optional — include only what you need. Multiple entries per section are supported.
+All four proxy types are optional — include only what you need. Multiple entries per section are supported.
+
+**MySQL:** the upstream account must authenticate with `mysql_native_password`. `caching_sha2_password`, the MySQL 8.0+ default, is not supported.
+
+An Oracle proxy also exists, but it is experimental and does not authenticate to real Oracle servers.
 
 ## Install
 
