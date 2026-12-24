@@ -17,20 +17,26 @@ See [`../docs/like-counter.md`](../docs/like-counter.md) for the full design
 | `GET`  | `/like/:slug` | `{ slug, count }` | current count (0 if never liked)   |
 | `POST` | `/like/:slug` | `{ slug, count }` | atomic increment, returns new count |
 
-`:slug` is the Astro content-collection id (post filename without extension).
+`:slug` is the Astro content-collection id (post filename without extension):
+1–100 lowercase ASCII letters, digits, or hyphens. Anything else, including any
+percent-encoding, gets `404` without touching the database.
+
 The environment (`prod` | `beta`) is resolved from the request `Origin` and the
 count is stored per `(env, slug)`, so a like on one origin never affects the
 other. CORS allows `https://shukelabs.com` and `https://beta.shukelabs.com`; a
 request with any other Origin — or none — is rejected with `403`.
 
-## One-time provisioning + deploy
+## Provisioning + deploy
+
+The `shukelabs-like` D1 database exists with the schema applied, and
+`wrangler.toml` holds its id, so a deploy needs only step 3. Steps 1 and 2 are
+for rebuilding from scratch.
 
 Run from this `worker/` directory with `wrangler` (`npx wrangler ...`); requires
 a Cloudflare account with D1 and the `like.shukelabs.com` DNS in the same zone.
 
 ```bash
-# 1. Create the D1 database, then paste the printed database_id into
-#    wrangler.toml (replaces REPLACE_WITH_D1_DATABASE_ID).
+# 1. Create the D1 database, then put the printed database_id in wrangler.toml.
 npx wrangler d1 create shukelabs-like
 
 # 2. Apply the schema to the remote database.
