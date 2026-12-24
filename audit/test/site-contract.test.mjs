@@ -616,18 +616,31 @@ test('NewWords page: practice modes, Speak limits, saving, privacy link, platfor
   assert.match(features, /does not score your pronunciation/);
 
   assert.match(features, /add word ─+→ wait for AI explanation \+ examples, then see the word/);
-  assert.match(plainText(sectionPart(html, 'the-problem', /<h2\b/)), /saves each one with an AI explanation and example sentences/);
+  // The whole item is pinned, so it cannot claim to keep the user's own sentence.
+  const contextLoss = sectionPart(html, 'the-problem', /<h2\b/).match(/<li>\s*<strong>Context loss<\/strong>.*?<\/li>/s)?.[0] ?? '';
+  assert.equal(
+    plainText(contextLoss).trim(),
+    'Context loss — words are saved with bare definitions; NewWords saves each one with an AI explanation and example sentences',
+  );
   assert.doesNotMatch(text, /saved immediately/i);
-  assert.doesNotMatch(text, /sentence you first (heard|saw|met|read)/i);
+  assert.doesNotMatch(text, /sentences? (where |in which |that )?you (first |originally )?(heard|saw|met|read|found|encountered)\b/i);
 
   const privacy = sectionPart(html, 'privacy', /<h2\b/);
   assert.match(plainText(privacy), /speech recognizer, which may send audio to the platform vendor/);
   assert.ok(privacy.includes('href="https://newwords.shukebeta.com/privacy-policy"'), 'privacy policy link');
 
-  // No public iOS download is linked today, so the section must not offer one.
-  const platforms = plainText(sectionPart(html, 'platforms', /<\/article>/));
-  assert.match(platforms, /^\s*Platforms\s+Android \(APK\) · Web\s+Open the web app/);
-  assert.doesNotMatch(platforms, /\b(iOS|iPhone|iPad|App Store|TestFlight)\b/i);
+  // Android and web are the only builds offered, so the whole section is pinned:
+  // another platform, in the text or as a download link, fails here.
+  const platforms = sectionPart(html, 'platforms', /<\/article>/);
+  assert.equal(
+    plainText(platforms).trim(),
+    'Platforms Android (APK) · Web Open the web app Download the Android APK Source on GitHub',
+  );
+  assert.deepEqual([...platforms.matchAll(/href="([^"]+)"/g)].map(([, href]) => href), [
+    'https://newwords.shukebeta.com',
+    'https://github.com/SHUKE-LABS/new_words/releases',
+    'https://github.com/SHUKE-LABS/new_words',
+  ]);
 });
 
 // Issue #248 — the header is sticky, so the page needs a scroll offset taller
