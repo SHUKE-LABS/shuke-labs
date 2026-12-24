@@ -90,7 +90,7 @@ test('removed sales routes absent from dist', { skip: !hasDist && 'dist/ not bui
   }
 });
 
-test('_redirects maps the five removed paths', () => {
+test('_redirects maps the five removed paths, with and without a trailing slash', () => {
   const lines = read('_redirects')
     .split('\n')
     .filter((l) => l.trim() && !l.trim().startsWith('#'))
@@ -102,10 +102,13 @@ test('_redirects maps the five removed paths', () => {
     ['/products/my-ai-team/session-modes', 'https://mat.shukelabs.com/#modes', '301'],
     ['/products/my-ai-team/ideas', '/ideas', '301'],
   ];
-  for (const [from, to, status] of expected) {
-    const rule = lines.find(([f]) => f === from);
-    assert.ok(rule, `missing redirect for ${from}`);
-    assert.deepEqual(rule, [from, to, status]);
+  // Cloudflare Pages matches exactly, so both slash forms need their own rule.
+  for (const [path, to, status] of expected) {
+    for (const from of [path, `${path}/`]) {
+      const rule = lines.find(([f]) => f === from);
+      assert.ok(rule, `missing redirect for ${from}`);
+      assert.deepEqual(rule, [from, to, status]);
+    }
   }
 });
 
