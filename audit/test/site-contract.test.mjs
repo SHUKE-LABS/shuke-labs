@@ -175,6 +175,60 @@ test('privacy policy: covers idea submissions and likes', { skip: !hasDist && 'd
   assert.doesNotMatch(html, /comment form is the exception/);
 });
 
+// Issue #247 — the app's paywall opens /privacy, so that page has to lead to the
+// product policies.
+test('privacy policy: links each product policy', { skip: !hasDist && 'dist/ not built' }, () => {
+  const html = read('privacy', 'index.html').replace(/\s+/g, ' ');
+  const list = html.match(/<h2[^>]*>Product policies<\/h2>.*?<\/ul>/)?.[0] ?? '';
+  assert.ok(list, 'product policies list found');
+  for (const [product, href] of [
+    ['HappyNotes', '/happynotes/privacy'],
+    ['Ferry', '/ferry/privacy'],
+    ['TalkHelper', '/talkhelper/privacy'],
+  ]) {
+    assert.match(list, new RegExp(`<a href="${href}"[^>]*>${product}`));
+  }
+  assert.ok(html.indexOf(list) < html.indexOf('What we collect'), 'list sits near the top');
+});
+
+// Issue #247 — a policy edit has to move the date readers see; update it here too.
+test('privacy policies: show the date of their last change', { skip: !hasDist && 'dist/ not built' }, () => {
+  for (const page of [['privacy'], ['happynotes', 'privacy']]) {
+    assert.match(read(...page, 'index.html'), /Last updated: 25 December 2026/, page.join('/'));
+  }
+});
+
+// Issue #247 — each language section must describe what the released app and API
+// do, so a correction made in one language cannot be missed in the other.
+const happyNotesPolicy = {
+  zh: {
+    appleSignIn: [/通过 Apple 登录同样是可选的/, /Apple 账户标识、电子邮件地址（可能是 Apple 的私密转发地址）/, /Apple 是否已验证该邮箱/, /保存该账户标识和 Apple 签发的刷新令牌/],
+    historyImport: [/只有在你主动发起时/, /已关联的饭否或 Mastodon 账户读取帖子和照片/, /保存为私密笔记/, /来源、账户、进度和最近一次错误/, /照片会重新托管.*公开 URL/],
+    deletion: [/图片文件不会随账户删除/, /请求 Apple 撤销.*不保证撤销成功/],
+    avatar: [/由电子邮件哈希生成的 Gravatar 链接；我们保存该地址/, /应用不会加载/, /公开笔记列表会.*返回这个地址/],
+    gravatarLoads: /加载图片时|Gravatar（Automattic）/,
+  },
+  en: {
+    appleSignIn: [/Sign in with Apple is also optional/, /Apple account identifier, email address \(which may be an Apple private relay address\)/, /whether Apple has verified it/, /store that identifier and a refresh token issued by Apple/],
+    historyImport: [/runs only when you start it/, /reads posts and photos from the Fanfou or Mastodon account you linked/, /saves them as private notes/, /source, account, progress, and last error/, /Photos are re-hosted at public image URLs/],
+    deletion: [/image files are not removed with the account/, /asks Apple to revoke.*cannot promise that the revocation succeeds/],
+    avatar: [/Gravatar link built from a hash of your email; we store that URL/, /the app does not load/, /public notes listing returns that URL/],
+    gravatarLoads: /when the image loads|Gravatar \(Automattic\)/,
+  },
+};
+
+for (const [lang, expected] of Object.entries(happyNotesPolicy)) {
+  test(`HappyNotes privacy policy (${lang}): Apple sign-in, import, kept images, avatar`, { skip: !hasDist && 'dist/ not built' }, () => {
+    const html = read('happynotes', 'privacy', 'index.html').replace(/\s+/g, ' ');
+    const section = html.match(new RegExp(`<section lang="${lang}"[^>]*>.*?</section>`))?.[0] ?? '';
+    assert.ok(section, `${lang} section found`);
+    for (const topic of ['appleSignIn', 'historyImport', 'deletion', 'avatar']) {
+      for (const statement of expected[topic]) assert.match(section, statement, topic);
+    }
+    assert.doesNotMatch(section, expected.gravatarLoads);
+  });
+}
+
 // Issue #233 — the like control is built hidden; the client shows it once the
 // counter answers (audit/test/like-button.test.mjs covers that behaviour).
 test('blog posts: the like block is built hidden', { skip: !hasDist && 'dist/ not built' }, () => {
