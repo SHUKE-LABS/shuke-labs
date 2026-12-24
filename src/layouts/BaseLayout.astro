@@ -24,7 +24,10 @@ const {
 const siteName = 'SHUKE Labs';
 const fullTitle = title ? `${title} | ${siteName}` : `${siteName} — Build more, struggle less`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const ogImage = new URL(image ?? '/logo.svg', Astro.site).href;
+// Link-preview services do not render SVG, so the default is a PNG. Its size and
+// alt text are declared only when it is used; a custom `image` has its own.
+const usesDefaultImage = !image;
+const ogImage = new URL(usesDefaultImage ? '/images/og-default.png' : image, Astro.site).href;
 ---
 
 <!doctype html>
@@ -45,10 +48,18 @@ const ogImage = new URL(image ?? '/logo.svg', Astro.site).href;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    {usesDefaultImage && (
+      <>
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content={`${siteName} — Build more, struggle less.`} />
+      </>
+    )}
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   </head>
   <body class="min-h-screen flex flex-col">

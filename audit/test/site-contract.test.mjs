@@ -376,3 +376,46 @@ test('blog listings omit local zhVersion companions', { skip: !hasDist && 'dist/
     }
   }
 });
+
+// Issue #219 — link-preview services do not render SVG, so every page needs a
+// raster og:image that exists. The fixed size and alt text describe the default
+// image only; a page that passes its own `image` must not declare them.
+test('social preview: every page has a raster og:image that exists in dist', { skip: !hasDist && 'dist/ not built' }, () => {
+  const defaultImage = 'https://shukelabs.com/images/og-default.png';
+  const metaValues = (html, key) =>
+    [...html.matchAll(new RegExp(`<meta (?:property|name)="${key}" content="([^"]*)"`, 'g'))].map((m) => m[1]);
+
+  const pages = readdirSync(dist, { recursive: true }).filter((path) => path.endsWith('.html'));
+  assert.ok(pages.length > 0, 'expected built HTML pages');
+
+  for (const page of pages) {
+    const html = read(page);
+    const images = metaValues(html, 'og:image');
+    assert.equal(images.length, 1, `${page}: expected one og:image`);
+    const [image] = images;
+    assert.ok(image.startsWith('https://shukelabs.com/'), `${page}: og:image must be an absolute site URL: ${image}`);
+    const { pathname } = new URL(image);
+    assert.doesNotMatch(pathname, /\.svg$/i, `${page}: og:image must not be an SVG`);
+    const file = join(dist, decodeURIComponent(pathname));
+    assert.ok(existsSync(file) && statSync(file).isFile(), `${page}: og:image is missing from dist: ${pathname}`);
+    assert.deepEqual(metaValues(html, 'twitter:image'), [image], `${page}: twitter:image must match og:image`);
+
+    const isDefault = image === defaultImage;
+    const expected = {
+      'og:image:width': isDefault ? ['1200'] : [],
+      'og:image:height': isDefault ? ['630'] : [],
+      'og:image:alt': isDefault ? ['SHUKE Labs — Build more, struggle less.'] : [],
+    };
+    for (const [key, values] of Object.entries(expected)) {
+      assert.deepEqual(metaValues(html, key), values, `${page}: ${key}`);
+    }
+  }
+
+  for (const page of ['index.html', ...blogPosts.map(({ id }) => join('blog', id, 'index.html'))]) {
+    assert.deepEqual(metaValues(read(page), 'og:image'), [defaultImage], `${page} must use the default image`);
+  }
+
+  const png = readFileSync(join(dist, 'images', 'og-default.png'));
+  assert.equal(png.toString('latin1', 0, 8), '\x89PNG\r\n\x1a\n', 'default image must be a PNG');
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+});
