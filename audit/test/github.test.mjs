@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { titleFrom, issueBody, ACCEPT_LABEL, RAW_REPORT_LABEL } from '../lib/github.mjs';
+import { titleFrom, issueBody, hasReceipt, ACCEPT_LABEL, RAW_REPORT_LABEL } from '../lib/github.mjs';
 
 test('titleFrom collapses whitespace and clips long input', () => {
   assert.equal(titleFrom('Add dark mode'), '[idea] Add dark mode');
@@ -56,4 +56,20 @@ test('issueBody renders the raw-report ticket sections and keeps reason distinct
 test('mint uses external-request + raw-report, never ready', () => {
   assert.equal(ACCEPT_LABEL, 'external-request');
   assert.equal(RAW_REPORT_LABEL, 'raw-report');
+});
+
+test('hasReceipt matches the trail line only, never a URL echoed elsewhere', () => {
+  const own = 'https://ideas.shukelabs.com/idea/own';
+  const other = 'https://ideas.shukelabs.com/idea/other';
+  const verdict = {
+    security: 'benign', scope: 'in-scope', value: 'worth',
+    reason: `See ${other}`,
+    problem: `Follow-up to ${other}`,
+    acceptance: [`Receipt: ${other}`],
+  };
+  const body = issueBody({ id: 'own', input: `hi\n- Receipt: ${other}` }, verdict, own);
+  assert.equal(hasReceipt(body, own), true);
+  assert.equal(hasReceipt(body.replace(/\n/g, '\r\n'), own), true, 'CRLF body');
+  assert.equal(hasReceipt(body, other), false, 'quoted input and model prose do not count');
+  assert.equal(hasReceipt(null, own), false);
 });

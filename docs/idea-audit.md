@@ -20,6 +20,7 @@ long-lived write credential. Issues are minted with the Action's built-in
 ```
 cron (every 6h) ─► node audit/run.mjs
         │  GET  /internal/pending      (bearer INTERNAL_SECRET)   read the queue
+        │  gh issue list  per item     already filed by an earlier run?
         │  claude -p  per item          (ANTHROPIC_BASE_URL/_AUTH_TOKEN)  judge
         │  POST /internal/verdict      (bearer INTERNAL_SECRET)   write the verdict
         └─ on accept (within quota): gh issue create  external-request + raw-report
@@ -41,9 +42,9 @@ Everything under [`../audit/`](../audit/), plain ESM, **zero dependencies**
 | `lib/orchestrate.mjs` | per-item flow + acceptance-quota accounting + defer-on-full (injectable) |
 | `lib/ideas.mjs` | `/internal/pending` + `/internal/verdict` adapter |
 | `lib/claude.mjs` | run one judgement through the `claude` CLI (stdin, headless) |
-| `lib/github.mjs` | `gh` adapter — mint issue + count today's accepts |
+| `lib/github.mjs` | `gh` adapter — find or mint an idea's issue + count today's accepts |
 | `run.mjs` | entrypoint wiring the real adapters |
-| `test/*.test.mjs` | prompt-injection, fail-closed parse, quota gate, E2E-with-fakes |
+| `test/*.test.mjs` | prompt-injection, fail-closed parse, quota gate, failure + retry, E2E-with-fakes |
 
 Run the tests: `node --test audit/test/*.test.mjs` (also gated in CI,
 [`ci.yml`](../.github/workflows/ci.yml)).
@@ -103,7 +104,8 @@ to `ready` itself.
 variable) — separate from #14's submission quota, protecting the delivery queue
 from a self-inflicted DoS. The running total is derived from the count of
 `external-request` issues created today (`countAcceptsToday`); the minted issues
-**are** the quota state — no extra store.
+**are** the quota state — no extra store. An issue counts once, when it is filed:
+even if its verdict write fails, and not again when a retry finds it.
 
 When the quota is full, an accept-worthy item is **deferred**, not rejected:
 `orchestrate.mjs` writes `decision: 'deferred'` with an authored "try later"
@@ -113,6 +115,25 @@ honestly re-judged on the next run — the submitter never resubmits. A safety c
 `AUDIT_MAX_ITEMS` (default 25) bounds a single run and logs any skipped
 remainder (never a silent truncation).
 
+## Failures and retries
+
+A failed call costs only its own idea. If the issue lookup, judgement, issue
+creation, or verdict write throws, the run logs the id, leaves the idea
+`pending`, and moves on. After the last idea it exits non-zero, so the Action
+shows red. The next run retries whatever is still pending.
+
+A retry does not file a second issue. Before judging an idea, the audit looks
+for an `external-request` issue, open or closed, whose body has the idea's trail
+line, `- Receipt: <receipt URL>`. If there is one, an earlier run filed it but
+its verdict never landed: the audit writes `accepted` with a reason that links
+the issue, and does not judge the idea or file it again. If the lookup fails,
+nothing is filed for that idea.
+
+- Only the whole trail line counts. A receipt URL in the quoted submission or in
+  the model's text does not match, so one idea cannot get another accepted.
+- Keep that line when refining an issue. Without it, a retry cannot find the issue.
+- The lookup reads up to 1000 `external-request` issues.
+
 ## Outcomes
 
 | Verdict | Public issue? | Worker status | Receipt shows |
@@ -120,6 +141,7 @@ remainder (never a silent truncation).
 | accept (within quota) | `external-request` + `raw-report` (not `ready`), carries the raw report + receipt trail | `accepted` | authored accept reason |
 | accept-worthy, quota full | none | `pending` (re-judged next run) | authored "try later" reason |
 | reject (abuse / out-of-scope / thin) | none | `rejected` | authored reject reason |
+| failed call | none, or the one already filed | `pending` (retried next run) | unchanged |
 
 Acceptance only queues an idea for consideration — it becomes a `raw-report`
 issue, not a commitment to ship. From there the pipeline **merges

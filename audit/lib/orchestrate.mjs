@@ -25,6 +25,7 @@ function scopePhrase(verdict) {
  *
  * @param {Array<{id:string,input:string,created_at?:string,input_hash?:string}>} pending
  * @param {object} deps
+ * @param {(item:object)=>Promise<{url:string}|null>} deps.findIssue - issue an earlier run already filed for this item
  * @param {(s:object)=>Promise<{security,scope,value,decision,reason,valid}>} deps.judge
  * @param {(v:object)=>Promise<any>} deps.writeVerdict  - POST /internal/verdict shape
  * @param {(item:object,verdict:object)=>Promise<{url?:string,number?:number}>} deps.mintIssue
@@ -32,10 +33,11 @@ function scopePhrase(verdict) {
  * @param {number} deps.acceptsToday - accepts already minted today (seeds the counter)
  * @param {number} [deps.maxItems]   - safety cap on items judged this run
  * @param {(msg:string)=>void} [deps.log]
- * @returns {Promise<{accepted:number,rejected:number,deferred:number,skipped:number,results:Array}>}
+ * @returns {Promise<{accepted:number,rejected:number,deferred:number,failed:number,skipped:number,results:Array}>}
  */
 export async function runAudit(pending, deps) {
   const {
+    findIssue,
     judge,
     writeVerdict,
     mintIssue,
@@ -45,7 +47,7 @@ export async function runAudit(pending, deps) {
     log = () => {},
   } = deps;
 
-  const summary = { accepted: 0, rejected: 0, deferred: 0, skipped: 0, results: [] };
+  const summary = { accepted: 0, rejected: 0, deferred: 0, failed: 0, skipped: 0, results: [] };
   let acceptsSoFar = acceptsToday;
 
   const batch = pending.slice(0, maxItems);
@@ -56,44 +58,62 @@ export async function runAudit(pending, deps) {
   }
 
   for (const item of batch) {
-    const verdict = await judge(item);
-    const base = {
-      id: item.id,
-      security_verdict: verdict.security === 'abuse' ? 'abuse' : 'benign',
-      scope_reason: scopePhrase(verdict),
-      authored_reason: verdict.reason,
-    };
-
-    if (verdict.decision === 'reject') {
-      await writeVerdict({ ...base, decision: 'rejected' });
-      summary.rejected += 1;
-      summary.results.push({ id: item.id, outcome: 'rejected' });
-      log(`reject ${item.id} — ${base.scope_reason}`);
-      continue;
-    }
-
-    // accept-worthy
-    if (acceptsSoFar < quota) {
-      let issue;
-      try {
-        issue = await mintIssue(item, verdict);
-      } catch (err) {
-        // If minting fails, do NOT write an accept verdict — leave the row
-        // pending so the next run retries. Surface the failure loudly.
-        log(`ERROR minting issue for ${item.id}: ${err?.message || err} — left pending`);
-        summary.results.push({ id: item.id, outcome: 'mint-failed' });
+    // One failed call costs only its own idea: with no verdict written it stays
+    // pending, and the next run retries it.
+    try {
+      // An issue without a landed verdict means an earlier run filed it and then
+      // failed to write back. Finish that write; judging again could file a
+      // duplicate. The issue already counted against the quota when it was filed.
+      const existing = await findIssue(item);
+      if (existing) {
+        await writeVerdict({
+          id: item.id,
+          security_verdict: 'benign',
+          scope_reason: 'in SHUKE Labs scope',
+          decision: 'accepted',
+          authored_reason: `Your idea was accepted and filed as ${existing.url}.`,
+        });
+        summary.accepted += 1;
+        summary.results.push({ id: item.id, outcome: 'accepted', issue: existing });
+        log(`accept ${item.id} — already filed as ${existing.url}`);
         continue;
       }
-      await writeVerdict({ ...base, decision: 'accepted' });
-      acceptsSoFar += 1;
-      summary.accepted += 1;
-      summary.results.push({ id: item.id, outcome: 'accepted', issue });
-      log(`accept ${item.id} — issue ${issue?.url || issue?.number || '?'} (${acceptsSoFar}/${quota} today)`);
-    } else {
-      await writeVerdict({ ...base, decision: 'deferred', authored_reason: DEFER_REASON });
-      summary.deferred += 1;
-      summary.results.push({ id: item.id, outcome: 'deferred' });
-      log(`defer ${item.id} — acceptance quota full (${acceptsSoFar}/${quota})`);
+
+      const verdict = await judge(item);
+      const base = {
+        id: item.id,
+        security_verdict: verdict.security === 'abuse' ? 'abuse' : 'benign',
+        scope_reason: scopePhrase(verdict),
+        authored_reason: verdict.reason,
+      };
+
+      if (verdict.decision === 'reject') {
+        await writeVerdict({ ...base, decision: 'rejected' });
+        summary.rejected += 1;
+        summary.results.push({ id: item.id, outcome: 'rejected' });
+        log(`reject ${item.id} — ${base.scope_reason}`);
+        continue;
+      }
+
+      // accept-worthy
+      if (acceptsSoFar < quota) {
+        const issue = await mintIssue(item, verdict);
+        // Counted before the write: the issue exists even if the write fails.
+        acceptsSoFar += 1;
+        await writeVerdict({ ...base, decision: 'accepted' });
+        summary.accepted += 1;
+        summary.results.push({ id: item.id, outcome: 'accepted', issue });
+        log(`accept ${item.id} — issue ${issue?.url || issue?.number || '?'} (${acceptsSoFar}/${quota} today)`);
+      } else {
+        await writeVerdict({ ...base, decision: 'deferred', authored_reason: DEFER_REASON });
+        summary.deferred += 1;
+        summary.results.push({ id: item.id, outcome: 'deferred' });
+        log(`defer ${item.id} — acceptance quota full (${acceptsSoFar}/${quota})`);
+      }
+    } catch (err) {
+      summary.failed += 1;
+      summary.results.push({ id: item.id, outcome: 'failed' });
+      log(`ERROR ${item.id}: ${err?.message || err} — retried next run`);
     }
   }
 

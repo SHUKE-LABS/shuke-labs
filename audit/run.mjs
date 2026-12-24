@@ -12,7 +12,7 @@
 
 import { fetchPending, writeVerdict } from './lib/ideas.mjs';
 import { judge } from './lib/claude.mjs';
-import { mintIssue, countAcceptsToday } from './lib/github.mjs';
+import { findIssue, mintIssue, countAcceptsToday } from './lib/github.mjs';
 import { runAudit } from './lib/orchestrate.mjs';
 
 async function main() {
@@ -31,10 +31,12 @@ async function main() {
   const acceptsToday = await countAcceptsToday(today);
   console.log(`[audit] ${acceptsToday}/${quota} accepts already today`);
 
+  const receiptUrl = (item) => `${endpoint}/idea/${item.id}`;
   const summary = await runAudit(pending, {
+    findIssue: (item) => findIssue(receiptUrl(item)),
     judge,
     writeVerdict: (v) => writeVerdict(endpoint, secret, v),
-    mintIssue: (item, verdict) => mintIssue(item, verdict, `${endpoint}/idea/${item.id}`),
+    mintIssue: (item, verdict) => mintIssue(item, verdict, receiptUrl(item)),
     quota,
     acceptsToday,
     maxItems,
@@ -43,8 +45,10 @@ async function main() {
 
   console.log(
     `[audit] done — accepted ${summary.accepted}, rejected ${summary.rejected}, ` +
-      `deferred ${summary.deferred}, skipped ${summary.skipped}`,
+      `deferred ${summary.deferred}, failed ${summary.failed}, skipped ${summary.skipped}`,
   );
+  // The other ideas are done; still show the run red.
+  if (summary.failed > 0) process.exitCode = 1;
 }
 
 main().catch((err) => {
