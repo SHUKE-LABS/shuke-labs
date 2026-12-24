@@ -135,6 +135,19 @@ test('ideas form: publication notice and privacy link precede the submit button'
   assert.match(beforeSubmit, /href="\/privacy"/);
 });
 
+// Issue #217 — merges are autonomous (#126), so neither page may promise a
+// person at the merge.
+test('ideas and about pages describe the autonomous merge', { skip: !hasDist && 'dist/ not built' }, () => {
+  const ideas = read('ideas', 'index.html').replace(/\s+/g, ' ');
+  assert.doesNotMatch(ideas, /A human merges it/);
+  assert.doesNotMatch(ideas, /Nothing ships automatically/);
+  assert.match(ideas, /Merges are autonomous, gated by an independent review and a green test suite/);
+
+  const about = read('about', 'index.html').replace(/\s+/g, ' ');
+  assert.doesNotMatch(about, /final merge gate/);
+  assert.match(about, /with a person keeping direction\./);
+});
+
 test('privacy policy: covers idea submissions and likes', { skip: !hasDist && 'dist/ not built' }, () => {
   const html = read('privacy', 'index.html').replace(/\s+/g, ' ');
   const paragraph = (label) =>
