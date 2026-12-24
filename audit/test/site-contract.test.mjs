@@ -191,6 +191,13 @@ test('privacy policy: links each product policy', { skip: !hasDist && 'dist/ not
   assert.ok(html.indexOf(list) < html.indexOf('What we collect'), 'list sits near the top');
 });
 
+// Issue #247 — a policy edit has to move the date readers see; update it here too.
+test('privacy policies: show the date of their last change', { skip: !hasDist && 'dist/ not built' }, () => {
+  for (const page of [['privacy'], ['happynotes', 'privacy']]) {
+    assert.match(read(...page, 'index.html'), /Last updated: 25 December 2026/, page.join('/'));
+  }
+});
+
 // Issue #247 — each language section must describe what the released app and API
 // do, so a correction made in one language cannot be missed in the other.
 const happyNotesPolicy = {
