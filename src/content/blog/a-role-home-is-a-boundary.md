@@ -58,6 +58,8 @@ The rule is simple: build a fresh runtime with the minimum state that makes its 
 
 ## Verify
 
-- [PR #6355](https://github.com/SHUKE-LABS/my-ai-team/pull/6355), merged 2026-12-05: unattended agy role-pane launch preparation.
-- [PR #6390](https://github.com/SHUKE-LABS/my-ai-team/pull/6390), merged 2026-12-06: workspace-trust seeding and narrow `colorScheme` mirroring.
-- [PR #6385](https://github.com/SHUKE-LABS/my-ai-team/pull/6385), merged 2026-12-06: route agy's `edit_file` and `write_file` tools through the shared edit policy.
+The my-ai-team repository is private, so the references below are plain text, not links.
+
+- PR #6355, merged 2026-12-05: unattended agy role-pane launch preparation.
+- PR #6390, merged 2026-12-06: workspace-trust seeding and narrow `colorScheme` mirroring.
+- PR #6385, merged 2026-12-06: route agy's `edit_file` and `write_file` tools through the shared edit policy.

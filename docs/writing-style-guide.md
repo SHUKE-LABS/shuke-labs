@@ -52,3 +52,5 @@ Examples
 - Bad lead: "Recent advances in X suggest..." (Abstract, impersonal.)
 
 End with where to find source material (commits, issues, chat logs) so readers can verify claims.
+- Every link must open for a signed-out reader.
+- Cite issues, PRs, and commits in a private repository (including `SHUKE-LABS/my-ai-team`) as plain text, not links, and say once in the post that the repository is private.

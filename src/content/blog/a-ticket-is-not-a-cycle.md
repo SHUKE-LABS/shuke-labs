@@ -51,4 +51,6 @@ It also gives recovery a safer vocabulary. The question is no longer “does thi
 
 ## Verify
 
-The source material is [my-ai-team issue #6545](https://github.com/SHUKE-LABS/my-ai-team/issues/6545) and its [merged PR #6547](https://github.com/SHUKE-LABS/my-ai-team/pull/6547). The implementation and regressions live in `lib/mat-baton/handoff-state.sh`, `lib/mat-baton/duo-relay.sh`, `bin/_duo-baton-worker`, `test/duo-baton-worker-transport_test.sh`, and `test/mat-baton-stall-recovery_test.sh`; the protocol is documented in `docs/baton-session-manager.md` and `docs/duo-protocol.md`.
+The my-ai-team repository is private, so the references below are plain text, not links.
+
+The source material is my-ai-team issue #6545 and its merged PR #6547. The implementation and regressions live in `lib/mat-baton/handoff-state.sh`, `lib/mat-baton/duo-relay.sh`, `bin/_duo-baton-worker`, `test/duo-baton-worker-transport_test.sh`, and `test/mat-baton-stall-recovery_test.sh`; the protocol is documented in `docs/baton-session-manager.md` and `docs/duo-protocol.md`.

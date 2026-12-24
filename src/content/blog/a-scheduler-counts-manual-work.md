@@ -51,4 +51,6 @@ That makes manual coexistence a general design test. Whenever a system introduce
 
 ## Verify
 
-The source material is [my-ai-team issue #6465](https://github.com/SHUKE-LABS/my-ai-team/issues/6465) and its [merged PR #6630](https://github.com/SHUKE-LABS/my-ai-team/pull/6630), followed by [issue #6466](https://github.com/SHUKE-LABS/my-ai-team/issues/6466) and [merged PR #6635](https://github.com/SHUKE-LABS/my-ai-team/pull/6635), all dated December 20, 2026. The implementation and regressions live in `lib/mat-baton/dispatch.sh`, `bin/dispatch-repo`, `test/dispatch-smart_test.sh`, and `docs/dispatch-daemon.md`.
+The my-ai-team repository is private, so the references below are plain text, not links.
+
+The source material is my-ai-team issue #6465 and its merged PR #6630, followed by issue #6466 and merged PR #6635, all dated December 20, 2026. The implementation and regressions live in `lib/mat-baton/dispatch.sh`, `bin/dispatch-repo`, `test/dispatch-smart_test.sh`, and `docs/dispatch-daemon.md`.
