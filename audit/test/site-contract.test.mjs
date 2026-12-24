@@ -600,6 +600,36 @@ test('Rewind page: supported sources, Claude Code-only fork, search, license bef
   assert.match(linuxLinks[1][1], /\bARM\b/);
 });
 
+// Issue #251 — the page must match the released app: three practice modes, what
+// Speak does and where it runs, how a word is saved, and the privacy policy.
+test('NewWords page: practice modes, Speak limits, saving, privacy link, platforms', { skip: !hasDist && 'dist/ not built' }, () => {
+  const html = read('products', 'newwords', 'index.html');
+  const text = plainText(html);
+
+  const features = plainText(sectionPart(html, 'features', /<h2\b/));
+  const practice = features.match(/\bPractice \(.*/)?.[0] ?? '';
+  for (const mode of ['read', 'listen', 'speak']) {
+    assert.match(practice, new RegExp(`[├└]─ ${mode} ─`), `Practice must list ${mode}`);
+  }
+  assert.match(features, /Speak works in the mobile app, not on the web/);
+  assert.match(features, /checks the words you said/);
+  assert.match(features, /does not score your pronunciation/);
+
+  assert.match(features, /add word ─+→ wait for AI explanation \+ examples, then see the word/);
+  assert.match(plainText(sectionPart(html, 'the-problem', /<h2\b/)), /saves each one with an AI explanation and example sentences/);
+  assert.doesNotMatch(text, /saved immediately/i);
+  assert.doesNotMatch(text, /sentence you first (heard|saw|met|read)/i);
+
+  const privacy = sectionPart(html, 'privacy', /<h2\b/);
+  assert.match(plainText(privacy), /speech recognizer, which may send audio to the platform vendor/);
+  assert.ok(privacy.includes('href="https://newwords.shukebeta.com/privacy-policy"'), 'privacy policy link');
+
+  // No public iOS download is linked today, so the section must not offer one.
+  const platforms = plainText(sectionPart(html, 'platforms', /<\/article>/));
+  assert.match(platforms, /^\s*Platforms\s+Android \(APK\) · Web\s+Open the web app/);
+  assert.doesNotMatch(platforms, /\b(iOS|iPhone|iPad|App Store|TestFlight)\b/i);
+});
+
 // Issue #248 — the header is sticky, so the page needs a scroll offset taller
 // than it, or an in-page link leaves its heading hidden behind the header.
 test('in-page links: the scroll offset clears the sticky header', { skip: !hasDist && 'dist/ not built' }, () => {
