@@ -138,7 +138,7 @@ nothing is filed for that idea.
 
 | Verdict | Public issue? | Worker status | Receipt shows |
 | ------- | ------------- | ------------- | ------------- |
-| accept (within quota) | `external-request` + `raw-report` (not `ready`), carries the raw report + receipt trail | `accepted` | authored accept reason |
+| accept (within quota) | `external-request` + `raw-report` (not `ready`), carries the raw report + receipt trail | `accepted` | authored accept reason, then the URL of the filed issue |
 | accept-worthy, quota full | none | `pending` (re-judged next run) | authored "try later" reason |
 | reject (abuse / out-of-scope / thin) | none | `rejected` | authored reject reason |
 | failed call | none, or the one already filed | `pending` (retried next run) | unchanged |
