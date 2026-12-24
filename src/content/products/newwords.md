@@ -14,7 +14,7 @@ github: "https://github.com/SHUKE-LABS/new_words"
 
 Generic flashcard apps get three things wrong:
 
-- **Context loss** — words are saved with bare definitions, not with the sentence you first heard them in
+- **Context loss** — words are saved with bare definitions; NewWords saves each one with an AI explanation and example sentences
 - **Passive review** — fixed schedules drill you on words whether you're about to forget them or not
 - **Isolated drilling** — flash cards don't help a word stick in real language; stories do
 
@@ -22,7 +22,7 @@ Generic flashcard apps get three things wrong:
 
 ```
 Vocabulary
- ├─ add word ──────────→ AI explanation + examples saved immediately
+ ├─ add word ──────────→ wait for AI explanation + examples, then see the word
  ├─ word list ─────────→ paginated list, delete, mark for review
  └─ word detail ───────→ full explanation, TTS pronunciation
 
@@ -34,7 +34,19 @@ Stories
  ├─ generate ──────────→ AI writes a short story using your recent words
  ├─ library ───────────→ browse and re-read generated stories
  └─ reading progress ──→ track position across sessions
+
+Practice (switch a story between Read, Listen and Speak)
+ ├─ read ──────────────→ sentence-by-sentence playback, tap any sentence
+ ├─ listen ────────────→ dictation and fill-in-the-word, with typed answers
+ ├─ speak ─────────────→ say the sentence back, see which words matched
+ └─ playback options ──→ speed, repeat each sentence, continue to the next
 ```
+
+Speak works in the mobile app, not on the web. It checks the words you said; it does not score your pronunciation.
+
+## Privacy
+
+Speak needs the microphone. It uses the platform speech recognizer, which may send audio to the platform vendor. See the [NewWords privacy policy](https://newwords.shukebeta.com/privacy-policy).
 
 ## See it in action
 
