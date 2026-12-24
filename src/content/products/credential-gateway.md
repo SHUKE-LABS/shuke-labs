@@ -6,7 +6,7 @@ weight: 4
 group: "dev"
 icon_emoji: "🔐"
 github: "https://github.com/SHUKE-LABS/credential-gateway"
-free: true
+source_available: true
 ---
 
 **Credential Gateway** sits between your app and upstream services, holding all credentials in a single root-owned config file outside every worktree. Your app connects to localhost with no credentials; the gateway injects them before forwarding.
@@ -86,3 +86,7 @@ chmod 0600 ~/.config/credential-gateway/config.yaml
 ```
 
 The gateway refuses to start if the config file is group- or world-readable. Credentials are never logged.
+
+## Licence
+
+Credential Gateway is source-available under the [Business Source License 1.1 (BSL 1.1)](https://github.com/SHUKE-LABS/credential-gateway/blob/main/LICENSE). You may use it in production, but you may not offer it, or anything substantially similar, to third parties as a hosted or managed commercial service that competes with a paid SHUKE Labs product or service.

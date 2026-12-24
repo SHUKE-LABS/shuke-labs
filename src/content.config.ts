@@ -23,7 +23,7 @@ const products = defineCollection({
     // The product's own marketing site. When set, cards link there instead of
     // the local /products/<slug> detail page.
     site: z.string().url().optional(),
-    free: z.boolean().optional(),
+    source_available: z.boolean().optional(),
   }),
 });
 
