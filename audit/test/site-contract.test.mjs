@@ -284,10 +284,10 @@ test('terms-of-sale keeps LemonSqueezy only for pre-switch purchases', () => {
   );
 });
 
-// Issue #220: each product's terms are checked inside that product's own part,
-// so a clause that drifts under the wrong heading fails. Tags are stripped and
+// Returns the HTML between a heading and the next one matching `endTag`, so copy
+// that drifts under the wrong heading fails (issue #220). Tags are stripped and
 // whitespace collapsed for copy checks; link checks use the raw HTML.
-function termsPart(html, id, endTag) {
+function sectionPart(html, id, endTag) {
   const parts = html.split(new RegExp(`<h[23][^>]*\\bid="${id}"[^>]*>`));
   assert.equal(parts.length, 2, `#${id} must exist exactly once`);
   const end = parts[1].search(endTag);
@@ -298,17 +298,17 @@ const plainText = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 test('terms-of-sale covers both products and limits "no recurring charge" to My AI Team', { skip: !hasDist && 'dist/ not built' }, () => {
   const html = read('terms', 'index.html');
-  const sale = plainText(termsPart(html, 'terms-of-sale', /<h2\b/));
+  const sale = plainText(sectionPart(html, 'terms-of-sale', /<h2\b/));
   assert.match(sale, /My AI Team/);
   assert.match(sale, /Rewind/);
-  const mat = plainText(termsPart(html, 'my-ai-team-terms', /<h[23]\b/));
+  const mat = plainText(sectionPart(html, 'my-ai-team-terms', /<h[23]\b/));
   assert.match(mat, /one-time Personal Copy purchase/);
   assert.match(mat, /there is no recurring charge/);
   assert.equal(plainText(html).match(/no recurring charge/gi).length, 1);
 });
 
 test('Rewind terms state price, renewal, cancellation, devices, end of subscription and refunds', { skip: !hasDist && 'dist/ not built' }, () => {
-  const part = termsPart(read('terms', 'index.html'), 'rewind-terms', /<h[23]\b/);
+  const part = sectionPart(read('terms', 'index.html'), 'rewind-terms', /<h[23]\b/);
   const rewind = plainText(part);
   assert.match(rewind, /USD 5\.00 per month/);
   assert.match(rewind, /USD 49\.99 per year/);
@@ -324,7 +324,7 @@ test('Rewind terms state price, renewal, cancellation, devices, end of subscript
 });
 
 test('refund policy states the guarantee for each product', { skip: !hasDist && 'dist/ not built' }, () => {
-  const refund = plainText(termsPart(read('terms', 'index.html'), 'refund-policy', /<h2\b/));
+  const refund = plainText(sectionPart(read('terms', 'index.html'), 'refund-policy', /<h2\b/));
   assert.match(refund, /14-day money-back guarantee/);
   assert.match(refund, /My AI Team: request a refund within 14 days of purchase/);
   assert.match(refund, /Rewind: the guarantee covers the first payment of your first Rewind subscription/);
@@ -495,4 +495,36 @@ test('Credential Gateway: badged Source-available, names BSL 1.1, links the lice
     'must link to the licence file',
   );
   assert.doesNotMatch(html, /open[\s-]source/i, 'must not be called open source');
+});
+
+// Issue #235 — people decide to pay on the Rewind page, so it must name every
+// supported source, limit forking to Claude Code, and say before the download
+// links that the app does not open without a license key.
+test('Rewind page: supported sources, Claude Code-only fork, search, license before download', { skip: !hasDist && 'dist/ not built' }, () => {
+  const html = read('products', 'rewind', 'index.html');
+
+  const sources = plainText(sectionPart(html, 'supported-sessions', /<h2\b/));
+  for (const source of ['Claude Code', 'GitHub Copilot CLI', 'VS Code Copilot Chat', 'Codex', 'OpenCode', 'Pi', 'Freebuff', 'Grok']) {
+    assert.match(sources, new RegExp(`\\b${source}\\b`), `Supported sessions must name ${source}`);
+  }
+
+  assert.doesNotMatch(plainText(html), /Fork any session/i);
+  const features = plainText(sectionPart(html, 'features', /<h2\b/));
+  assert.match(features, /Fork a Claude Code session/);
+  assert.match(features, /Search your whole session history/);
+
+  const buy = sectionPart(html, 'get-rewind', /<h2\b/);
+  assert.ok(buy.includes('href="https://buy.polar.sh/polar_cl_p0rgpirU9dZhUUyNdt9iCirPFAy51NWhQPITP1zQPEf"'), 'checkout link');
+  assert.match(plainText(buy), /Monthly — USD 5\.00 .*Yearly — USD 49\.99/);
+
+  const download = sectionPart(html, 'download', /<h2\b/);
+  const firstLink = download.indexOf('href="https://upgrade.rewind.shukelabs.com/');
+  assert.notEqual(firstLink, -1, 'download links found');
+  const beforeLinks = download.slice(0, firstLink);
+  assert.match(plainText(beforeLinks), /no trial/);
+  assert.match(plainText(beforeLinks), /needs a license key to open/);
+  assert.match(beforeLinks, /href="#get-rewind"/);
+  for (const file of ['Rewind-x64.dmg', 'Rewind-x64-setup.exe', 'Rewind-aarch64.AppImage']) {
+    assert.ok(download.includes(`href="https://upgrade.rewind.shukelabs.com/download/${file}"`), `download link for ${file}`);
+  }
 });

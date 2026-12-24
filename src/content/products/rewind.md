@@ -15,13 +15,19 @@ icon_emoji: "⏪"
 - Claude Code (`~/.claude/projects`)
 - GitHub Copilot CLI (`~/.copilot/session-state`)
 - VS Code Copilot Chat
+- Codex (`~/.codex/sessions`)
+- OpenCode (`~/.local/share/opencode/opencode.db`)
+- Pi (`~/.pi/agent/sessions`)
+- Freebuff (`~/.config/manicode`)
+- Grok (`~/.grok`)
 
 ## Features
 
 - Two-column layout: your messages on the left, assistant responses on the right
 - Real-time updates as your session runs (file watching via SSE)
 - Markdown rendering with syntax highlighting
-- Fork any session into a new `claude --resume`-compatible JSONL file
+- Search your whole session history and open the exact message that matched
+- Fork a Claude Code session into a new `claude --resume`-compatible JSONL file
 - Infinite scroll through long sessions
 - Special rendering for tools: TodoWrite, ExitPlanMode, thinking blocks
 
@@ -35,6 +41,8 @@ icon_emoji: "⏪"
 Your license key arrives in the Polar customer portal after purchase. Enter it in Rewind's License dialog to activate the app.
 
 ## Download
+
+Rewind has no trial and needs a license key to open. If you don't have one yet, [get Rewind](#get-rewind) first.
 
 Download the current release for your platform:
 
