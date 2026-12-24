@@ -60,8 +60,6 @@ const { Content } = await render(product);
       </div>
 
       {product.data.comments && <Comments slug={product.id} showVersion={product.id === 'ferry'} />}
-
-      {/* Rewind has no standalone SKU yet; its monetization needs a follow-up decision. */}
     </article>
   </main>
   <Footer />
