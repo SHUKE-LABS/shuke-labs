@@ -289,12 +289,11 @@ const steps = [
           }
         } else {
           show(data.receipt || 'Submission failed. Please retry.', false);
-          if (button) button.disabled = false;
         }
       } catch {
         show('Network error. Please retry.', false);
-        if (button) button.disabled = false;
       }
+      if (button) button.disabled = false;
 
       // Turnstile tokens are single-use; reset the widget so a retry gets a
       // fresh one rather than replaying the spent token.
