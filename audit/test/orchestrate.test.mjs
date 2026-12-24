@@ -46,6 +46,32 @@ test('reject writes a rejected verdict and mints NO issue', async () => {
   assert.equal(s.rejected, 1);
   assert.equal(h.issues.length, 0, 'reject must never create a public issue');
   assert.equal(h.verdicts[0].decision, 'rejected');
+  assert.equal(h.verdicts[0].authored_reason, 'not in scope');
+});
+
+// Issue #250 — the receipt names the public issue an accepted idea was filed as.
+test('an accepted idea keeps its reason and names the filed issue', async () => {
+  const h = harness(() => V.accept);
+  await runAudit([{ id: 'a', input: 'x' }], { ...h.deps, quota: 3, acceptsToday: 0 });
+  assert.equal(h.verdicts[0].authored_reason, 'good fit It is filed as https://github.com/x/y/issues/1.');
+});
+
+test('an accept without a reason only names the filed issue', async () => {
+  for (const reason of ['', undefined]) {
+    const h = harness(() => ({ ...V.accept, reason }));
+    await runAudit([{ id: 'a', input: 'x' }], { ...h.deps, quota: 3, acceptsToday: 0 });
+    assert.equal(h.verdicts[0].authored_reason, 'It is filed as https://github.com/x/y/issues/1.');
+  }
+});
+
+test('an accept whose issue has no URL keeps the reason unchanged', async () => {
+  for (const issue of [undefined, {}, { url: '' }]) {
+    const h = harness(() => V.accept);
+    h.deps.mintIssue = async () => issue;
+    const s = await runAudit([{ id: 'a', input: 'x' }], { ...h.deps, quota: 3, acceptsToday: 0 });
+    assert.equal(s.accepted, 1);
+    assert.equal(h.verdicts[0].authored_reason, 'good fit');
+  }
 });
 
 // Issue #217 — scope_reason is shown to the submitter on the public receipt.

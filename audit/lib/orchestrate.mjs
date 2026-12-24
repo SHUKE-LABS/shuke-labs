@@ -100,7 +100,11 @@ export async function runAudit(pending, deps) {
         const issue = await mintIssue(item, verdict);
         // Counted before the write: the issue exists even if the write fails.
         acceptsSoFar += 1;
-        await writeVerdict({ ...base, decision: 'accepted' });
+        // Name the issue on the receipt, so the submitter can find it.
+        const authored_reason = issue?.url
+          ? [verdict.reason, `It is filed as ${issue.url}.`].filter(Boolean).join(' ')
+          : verdict.reason;
+        await writeVerdict({ ...base, decision: 'accepted', authored_reason });
         summary.accepted += 1;
         summary.results.push({ id: item.id, outcome: 'accepted', issue });
         log(`accept ${item.id} — issue ${issue?.url || issue?.number || '?'} (${acceptsSoFar}/${quota} today)`);
