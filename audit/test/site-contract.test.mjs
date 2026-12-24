@@ -534,7 +534,14 @@ test('Rewind page: supported sources, Claude Code-only fork, search, license bef
   assert.match(plainText(beforeLinks), /no trial/);
   assert.match(plainText(beforeLinks), /needs a license key to open/);
   assert.match(beforeLinks, /href="#get-rewind"/);
-  for (const file of ['Rewind-x64.dmg', 'Rewind-x64-setup.exe', 'Rewind-aarch64.AppImage']) {
+  for (const file of ['Rewind-x64.dmg', 'Rewind-x64-setup.exe', 'Rewind-x86_64.AppImage', 'Rewind-aarch64.AppImage']) {
     assert.ok(download.includes(`href="https://upgrade.rewind.shukelabs.com/download/${file}"`), `download link for ${file}`);
   }
+
+  // Issue #244 — each Linux link names its processors, the common PC build first.
+  const linuxLinks = [...download.matchAll(/<a\b[^>]*href="[^"]*\/(Rewind-[^"\/]+\.AppImage)"[^>]*>(.*?)<\/a>/gs)]
+    .map(([, file, label]) => [file, plainText(label)]);
+  assert.deepEqual(linuxLinks.map(([file]) => file), ['Rewind-x86_64.AppImage', 'Rewind-aarch64.AppImage']);
+  assert.match(linuxLinks[0][1], /Intel or AMD/);
+  assert.match(linuxLinks[1][1], /\bARM\b/);
 });

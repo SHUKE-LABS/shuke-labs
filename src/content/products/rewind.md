@@ -48,7 +48,8 @@ Download the current release for your platform:
 
 - [macOS x64 (.dmg)](https://upgrade.rewind.shukelabs.com/download/Rewind-x64.dmg)
 - [Windows x64 (-setup.exe)](https://upgrade.rewind.shukelabs.com/download/Rewind-x64-setup.exe)
-- [Linux aarch64 (.AppImage)](https://upgrade.rewind.shukelabs.com/download/Rewind-aarch64.AppImage)
+- [Linux x86_64, Intel or AMD (.AppImage)](https://upgrade.rewind.shukelabs.com/download/Rewind-x86_64.AppImage)
+- [Linux aarch64, ARM (.AppImage)](https://upgrade.rewind.shukelabs.com/download/Rewind-aarch64.AppImage)
 
 ## See it in action
 
