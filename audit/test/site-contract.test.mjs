@@ -269,6 +269,55 @@ test('terms-of-sale keeps LemonSqueezy only for pre-switch purchases', () => {
   );
 });
 
+// Issue #220: each product's terms are checked inside that product's own part,
+// so a clause that drifts under the wrong heading fails. Tags are stripped and
+// whitespace collapsed for copy checks; link checks use the raw HTML.
+function termsPart(html, id, endTag) {
+  const parts = html.split(new RegExp(`<h[23][^>]*\\bid="${id}"[^>]*>`));
+  assert.equal(parts.length, 2, `#${id} must exist exactly once`);
+  const end = parts[1].search(endTag);
+  assert.notEqual(end, -1, `#${id} must be followed by another section`);
+  return parts[1].slice(0, end);
+}
+const plainText = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+test('terms-of-sale covers both products and limits "no recurring charge" to My AI Team', { skip: !hasDist && 'dist/ not built' }, () => {
+  const html = read('terms', 'index.html');
+  const sale = plainText(termsPart(html, 'terms-of-sale', /<h2\b/));
+  assert.match(sale, /My AI Team/);
+  assert.match(sale, /Rewind/);
+  const mat = plainText(termsPart(html, 'my-ai-team-terms', /<h[23]\b/));
+  assert.match(mat, /one-time Personal Copy purchase/);
+  assert.match(mat, /there is no recurring charge/);
+  assert.equal(plainText(html).match(/no recurring charge/gi).length, 1);
+});
+
+test('Rewind terms state price, renewal, cancellation, devices, end of subscription and refunds', { skip: !hasDist && 'dist/ not built' }, () => {
+  const part = termsPart(read('terms', 'index.html'), 'rewind-terms', /<h[23]\b/);
+  const rewind = plainText(part);
+  assert.match(rewind, /USD 5\.00 per month/);
+  assert.match(rewind, /USD 49\.99 per year/);
+  assert.match(rewind, /renews automatically/);
+  assert.match(rewind, /cancel at any time in the Polar customer portal/);
+  assert.match(rewind, /keep access until the end of the period you have paid for/);
+  assert.match(rewind, /up to five devices/);
+  assert.match(rewind, /choose Deactivate/);
+  assert.match(rewind, /keeps working on devices that are already activated/);
+  assert.match(rewind, /no longer receive updates/);
+  assert.match(rewind, /cannot activate Rewind on any device/);
+  assert.match(part, /href="#refund-policy"/);
+});
+
+test('refund policy states the guarantee for each product', { skip: !hasDist && 'dist/ not built' }, () => {
+  const refund = plainText(termsPart(read('terms', 'index.html'), 'refund-policy', /<h2\b/));
+  assert.match(refund, /14-day money-back guarantee/);
+  assert.match(refund, /My AI Team: request a refund within 14 days of purchase/);
+  assert.match(refund, /Rewind: the guarantee covers the first payment of your first Rewind subscription/);
+  assert.match(refund, /within 14 days of that payment/);
+  assert.match(refund, /Renewals are not refunded/);
+  assert.match(refund, /Nothing here limits rights you have under mandatory law/);
+});
+
 // AC2/AC7 — source-level deletion constraints, enforced on the tree rather
 // than the build output, so re-adding a removed file or reference fails here
 // even if the build still succeeds.
