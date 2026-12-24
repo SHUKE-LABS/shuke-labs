@@ -85,6 +85,8 @@ test('missing ticket fields fall back safely without blocking the accept', () =>
   assert.equal(v.valid, true);
   assert.equal(v.problem, accept.reason); // falls back to the receipt reason
   assert.equal(v.outOfScope, FALLBACK_OUT_OF_SCOPE);
+  assert.match(FALLBACK_OUT_OF_SCOPE, /SHUKE Labs products/);
+  assert.doesNotMatch(FALLBACK_OUT_OF_SCOPE, /my-ai-team/);
   assert.deepEqual(v.acceptance, FALLBACK_ACCEPTANCE);
 });
 

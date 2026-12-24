@@ -29,6 +29,9 @@ function runClaude(prompt, opts = {}) {
       if (code === 0) resolve(out);
       else reject(new Error(`claude exited ${code}: ${err.trim() || out.trim()}`));
     });
+    // A CLI that exits before reading the prompt raises EPIPE here. Unhandled, it
+    // would kill the whole run; the exit code above already rejects.
+    child.stdin.on('error', () => {});
     child.stdin.write(prompt);
     child.stdin.end();
   });

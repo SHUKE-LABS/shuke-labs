@@ -19,7 +19,7 @@ const FALLBACK_REASON =
 // passed), so we mint anyway — but with honest placeholder spec text rather
 // than trusting broken output. The delivery agent grounds and sharpens it.
 const FALLBACK_OUT_OF_SCOPE =
-  'Anything beyond what advances my-ai-team; the delivery agent sets the concrete boundary when grounding this.';
+  'Anything beyond what advances SHUKE Labs products; the delivery agent sets the concrete boundary when grounding this.';
 const FALLBACK_ACCEPTANCE = [
   'The accepted idea is delivered in a way the delivery agent verifies against the grounded plan.',
 ];
