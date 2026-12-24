@@ -116,7 +116,7 @@ const copy = locale === 'zh'
     createdAt: string;
   };
   type CommentsResponse = { slug: string; comments: PublishedComment[] };
-  type ErrorResponse = { message?: string };
+  type ErrorResponse = { error?: string } | null;
 
   function initComments(root: HTMLElement) {
     const endpoint = root.dataset.endpoint;
@@ -145,6 +145,20 @@ const copy = locale === 'zh'
       ? '请先完成反机器人验证。'
       : 'Please complete the anti-bot check.';
     const networkText = locale === 'zh-CN' ? '网络错误，请稍后再试。' : 'Network error. Please try again.';
+    // Keyed by the Worker's `error` code; its `message` is English only.
+    const rejectionTexts: Record<string, string> = locale === 'zh-CN'
+      ? {
+          forbidden: '请在 shukelabs.com 网站上发表评论。',
+          malformed: '评论为空，或某项内容过长。请检查各项内容，重新完成验证后再发表。',
+          spam: '反机器人验证未通过，请重新验证后再发表。',
+          'rate-limit': '本小时评论次数已达上限，请稍后再试。',
+        }
+      : {
+          forbidden: 'Please comment from the shukelabs.com site.',
+          malformed: 'The comment is empty, or one of the fields is too long. Please check every field, complete the anti-bot check again and retry.',
+          spam: 'The anti-bot check failed. Please complete it again and retry.',
+          'rate-limit': 'You have reached the hourly comment limit. Please try again later.',
+        };
 
     const showResult = (message: string, ok: boolean) => {
       result.textContent = message;
@@ -200,6 +214,9 @@ const copy = locale === 'zh'
         unavailable.hidden = true;
         form.hidden = false;
       } catch {
+        // A visible form means the list has loaded before. Keep both, so a failed
+        // reload does not hide the result of the comment that was just posted.
+        if (!form.hidden) return;
         list.replaceChildren();
         unavailable.hidden = false;
         form.hidden = true;
@@ -236,7 +253,7 @@ const copy = locale === 'zh'
         });
         const data = (await response.json().catch(() => ({}))) as ErrorResponse;
         if (!response.ok) {
-          showResult(data.message || errorText, false);
+          showResult(rejectionTexts[data?.error ?? ''] ?? errorText, false);
           return;
         }
         form.reset();
