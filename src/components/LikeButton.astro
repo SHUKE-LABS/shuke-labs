@@ -1,9 +1,9 @@
 ---
-// Anonymous global like control (issue #93). Renders a heart + numeric count;
-// the inline script fetches the live count from the standalone Worker on load,
-// increments on click with an optimistic +1 (undone if the POST fails), and uses
-// a per-slug localStorage flag to drive the liked state and suppress
-// same-browser re-likes.
+// Anonymous global like control (issue #93). Renders a heart + numeric count.
+// The block is built hidden; the inline script shows it once the standalone
+// Worker answers with the live count (issue #233). A click increments with an
+// optimistic +1 (undone if the POST fails), and a per-slug localStorage flag
+// drives the liked state and suppresses same-browser re-likes.
 import { LIKE_ENDPOINT } from '../config/site';
 
 interface Props {
@@ -14,7 +14,7 @@ interface Props {
 const { slug } = Astro.props;
 ---
 
-<div class="mt-10 border-t border-line pt-6">
+<div class="like-block mt-10 border-t border-line pt-6" hidden>
   <button
     type="button"
     class="like-button group inline-flex items-center gap-2 text-muted transition-colors hover:text-accent disabled:cursor-default"
@@ -47,6 +47,7 @@ const { slug } = Astro.props;
     const endpoint = button.dataset.endpoint;
     if (!slug || !endpoint) return;
 
+    const block = button.closest<HTMLElement>('.like-block');
     const countEl = button.querySelector<HTMLElement>('.like-count');
     const heartEl = button.querySelector<SVGElement>('.like-heart');
     const url = `${endpoint}/like/${encodeURIComponent(slug)}`;
@@ -78,13 +79,14 @@ const { slug } = Astro.props;
 
     setLiked(alreadyLiked());
 
-    // Render the current global count on load.
+    // Show the control only once the counter has answered with a count, so a
+    // visitor never sees a button that cannot work.
     fetch(url)
       .then((r) => (r.ok ? (r.json() as Promise<LikeResponse>) : null))
       .then((data) => {
-        if (!data) return;
-        if (pending) restoreText = String(data.count);
-        else render(data.count);
+        if (typeof data?.count !== 'number') return;
+        render(data.count);
+        if (block) block.hidden = false;
       })
       .catch(() => {});
 

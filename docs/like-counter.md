@@ -58,7 +58,14 @@ that is acceptable for this scale.
 
 ## Client behaviour
 
-On load the control fetches the live count and renders it. On click it:
+The like block (button and top border) is hidden in the built HTML. On load the
+control fetches the live count, and it shows the block only if the `GET` returns
+2xx with a numeric `count`. If the endpoint is unreachable, answers non-2xx, or
+answers without a numeric `count`, the block stays hidden for that page view.
+Until the Worker is deployed, no post shows the control; once it answers, the
+control appears with no site change.
+
+On click it:
 
 1. checks a per-slug `localStorage` flag (`like:<slug>`); if set, or if a like
    `POST` is still running, does nothing (same-browser re-likes suppressed),
