@@ -38,6 +38,8 @@ icon_emoji: "⏪"
 - Monthly — **USD 5.00**
 - Yearly — **USD 49.99**
 
+Not for you? Ask within 14 days of your first payment and we refund it, for any reason ([refund policy](/terms#refund-policy)).
+
 Your license key arrives in the Polar customer portal after purchase. Enter it in Rewind's License dialog to activate the app.
 
 ## Download
