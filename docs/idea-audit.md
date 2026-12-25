@@ -69,6 +69,17 @@ The judgement scores three axes and derives the decision:
 inconsistent output resolves to a reject — never an accept. So a prompt-injected
 or malformed model reply can never mint a public issue.
 
+A code fence counts only at the start of a line, so triple backticks inside the
+verdict's text do not end the JSON block.
+
+An unreadable reply (empty, garbled, or with an unknown or missing enum) says
+nothing about the submission. The audit judges that idea **once more** in the
+same run and uses the second reply. If that one is unreadable too, the idea is
+rejected with a neutral receipt: security verdict `not determined`, scope reason
+"the review could not read a clear verdict", and a reason that invites the
+submitter to resubmit. It does not stay `pending`, because ideas that always
+fail would fill the batch, which takes the oldest first.
+
 The authored `reason` is written in the settled blog voice
 ([`writing-style-guide.md`](./writing-style-guide.md), commit `25a5282`) — the
 rules are **interpolated verbatim** into the prompt, not merely referenced,
@@ -133,8 +144,10 @@ remainder (never a silent truncation).
 
 A failed call costs only its own idea. If the issue lookup, judgement, issue
 creation, or verdict write throws, the run logs the id, leaves the idea
-`pending`, and moves on. After the last idea it exits non-zero, so the Action
-shows red. The next run retries whatever is still pending.
+`pending`, and moves on. A judgement that throws is not repeated in the same
+run; only an [unreadable reply](#judgement-protocol) is. After the last idea the
+run exits non-zero, so the Action shows red. The next run retries whatever is
+still pending.
 
 A retry does not file a second issue. Before judging an idea, the audit looks
 for an `external-request` issue, open or closed, whose body has the idea's trail
@@ -155,6 +168,7 @@ nothing is filed for that idea.
 | accept (within quota) | `external-request` + `raw-report` (not `ready`), carries the raw report + receipt trail | `accepted` | authored accept reason, then the URL of the filed issue |
 | accept-worthy, quota full | none | `pending` (re-judged next run) | authored "try later" reason |
 | reject (abuse / out-of-scope / thin) | none | `rejected` | authored reject reason |
+| unreadable reply, twice | none | `rejected` | neutral "could not reach a clear decision" reason |
 | failed call | none, or the one already filed | `pending` (retried next run) | unchanged |
 
 Acceptance only queues an idea for consideration — it becomes a `raw-report`
