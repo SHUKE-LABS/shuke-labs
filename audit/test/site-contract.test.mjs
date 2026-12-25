@@ -203,7 +203,7 @@ test('privacy policies: show the date of their last change', { skip: !hasDist &&
   }
 });
 
-// Issues #247, #259 — each language section must describe what the released app and API
+// Issues #247, #259, #263 — each language section must describe what the released app and API
 // do, so a correction made in one language cannot be missed in the other.
 const happyNotesPolicy = {
   zh: {
@@ -218,6 +218,12 @@ const happyNotesPolicy = {
     ],
     deletion: [/请求 Apple 撤销.*不保证撤销成功/],
     avatar: [/由电子邮件哈希生成的 Gravatar 链接；我们保存该地址/, /应用不会加载/],
+    email: [
+      /请求验证邮箱时，HappyNotes 会发送验证邮件；.*HappyNotes 会发送密码重置邮件/,
+      /这些邮件通过 Resend 发送，Resend 会收到你的电子邮件地址和邮件内容，包括其中的一次性链接/,
+      /对每封邮件，HappyNotes 会保存该地址、链接令牌的哈希（如有）和时间戳，不保存令牌本身；这些记录会随账户一起删除/,
+    ],
+    companies: [/Cloudflare、RackNerd、Microsoft Azure、Resend、Google、Apple 以及/],
     outdated: /加载图片时|Gravatar（Automattic）|图片文件不会随账户删除|公开笔记列表会[^。]*返回/,
   },
   en: {
@@ -232,16 +238,22 @@ const happyNotesPolicy = {
     ],
     deletion: [/asks Apple to revoke.*cannot promise that the revocation succeeds/],
     avatar: [/Gravatar link built from a hash of your email; we store that URL/, /the app does not load/],
+    email: [
+      /sends an email-verification mail when you ask for one while signed in, and a password-reset mail when/,
+      /these mails through Resend, which receives your email address and the content of the mail, including any one-time link/,
+      /For each mail, HappyNotes stores the address, a hash of any link token, and timestamps, not the token itself; these records are deleted with your account/,
+    ],
+    companies: [/Cloudflare, RackNerd, Microsoft Azure, Resend, Google, Apple, and any/],
     outdated: /when the image loads|Gravatar \(Automattic\)|image files are not removed|public notes listing returns/,
   },
 };
 
 for (const [lang, expected] of Object.entries(happyNotesPolicy)) {
-  test(`HappyNotes privacy policy (${lang}): Apple sign-in, import, image removal, avatar`, { skip: !hasDist && 'dist/ not built' }, () => {
+  test(`HappyNotes privacy policy (${lang}): Apple sign-in, import, image removal, avatar, email`, { skip: !hasDist && 'dist/ not built' }, () => {
     const html = read('happynotes', 'privacy', 'index.html').replace(/\s+/g, ' ');
     const section = html.match(new RegExp(`<section lang="${lang}"[^>]*>.*?</section>`))?.[0] ?? '';
     assert.ok(section, `${lang} section found`);
-    for (const topic of ['appleSignIn', 'historyImport', 'imageRemoval', 'deletion', 'avatar']) {
+    for (const topic of ['appleSignIn', 'historyImport', 'imageRemoval', 'deletion', 'avatar', 'email', 'companies']) {
       for (const statement of expected[topic]) assert.match(section, statement, topic);
     }
     assert.doesNotMatch(section, expected.outdated);

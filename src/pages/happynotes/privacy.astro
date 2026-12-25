@@ -27,6 +27,9 @@ const lastUpdated = '25 December 2026';
               <strong>账户和登录：</strong>用户名、电子邮件地址、头像地址、账户创建时间、验证状态，以及密码登录所需的认证信息。头像地址可能是由电子邮件哈希生成的 Gravatar 链接；我们保存该地址，但应用不会加载这张图片。Google 登录是可选的；若你选择它，我们会收到 Google 账户标识、电子邮件地址及 Google 是否已验证该邮箱，并用它们创建或关联 HappyNotes 账户。在 iOS 上，通过 Apple 登录同样是可选的；若你选择它，我们会收到 Apple 账户标识、电子邮件地址（可能是 Apple 的私密转发地址）及 Apple 是否已验证该邮箱，用它们创建或关联账户，并保存该账户标识和 Apple 签发的刷新令牌（refresh token）。
             </li>
             <li>
+              <strong>电子邮件：</strong>你登录后请求验证邮箱时，HappyNotes 会发送验证邮件；有人在重置密码时填写你账户的邮箱地址，HappyNotes 会发送密码重置邮件。如果账户没有密码，这封邮件只说明该账户的登录方式，不含链接。这些邮件通过 Resend 发送，Resend 会收到你的电子邮件地址和邮件内容，包括其中的一次性链接（如有）。对每封邮件，HappyNotes 会保存该地址、链接令牌的哈希（如有）和时间戳，不保存令牌本身；这些记录会随账户一起删除。
+            </li>
+            <li>
               <strong>笔记：</strong>笔记正文、Markdown 设置、标签、创建/修改/删除时间、公开或私密状态，以及用于记录同步结果的第三方帖子或消息编号。公开笔记可以被公开读取；私密笔记只通过需要登录的功能提供。
             </li>
             <li>
@@ -65,7 +68,7 @@ const lastUpdated = '25 December 2026';
             公开笔记会出现在 HappyNotes 的公开笔记列表中，也可由拥有链接的人读取。将笔记同步或发布到第三方服务后，副本受该服务自己的隐私政策和保留规则约束；删除 HappyNotes 账户不会自动删除已经发布到这些服务的副本。
           </p>
           <p>
-            HappyNotes API 运行在 RackNerd VPS 上并位于 Cloudflare 后方。图片上传和图片托管使用 Microsoft Azure。Cloudflare、RackNerd、Microsoft Azure、Google、Apple 以及你选择连接的同步服务，可能按各自的服务条款处理为提供服务所需的技术数据。
+            HappyNotes API 运行在 RackNerd VPS 上并位于 Cloudflare 后方。图片上传和图片托管使用 Microsoft Azure。Cloudflare、RackNerd、Microsoft Azure、Resend、Google、Apple 以及你选择连接的同步服务，可能按各自的服务条款处理为提供服务所需的技术数据。
           </p>
 
           <h2>存储地点和保留期限</h2>
@@ -106,6 +109,9 @@ const lastUpdated = '25 December 2026';
               <strong>Account and sign-in data:</strong> username, email address, avatar URL, account creation time, verification status, and the authentication data needed for password sign-in. The avatar URL may be a Gravatar link built from a hash of your email; we store that URL, but the app does not load the image. Google sign-in is optional; if you choose it, we receive your Google account identifier, email address, and whether Google has verified it, and use them to create or link your HappyNotes account. On iOS, Sign in with Apple is also optional; if you choose it, we receive your Apple account identifier, email address (which may be an Apple private relay address), and whether Apple has verified it, use them to create or link your account, and store that identifier and a refresh token issued by Apple.
             </li>
             <li>
+              <strong>Email:</strong> HappyNotes sends an email-verification mail when you ask for one while signed in, and a password-reset mail when someone enters your account's email address in a reset request. If the account has no password, that mail names its sign-in methods and has no link. We send these mails through Resend, which receives your email address and the content of the mail, including any one-time link. For each mail, HappyNotes stores the address, a hash of any link token, and timestamps, not the token itself; these records are deleted with your account.
+            </li>
+            <li>
               <strong>Notes:</strong> note content, Markdown setting, tags, created/updated/deleted times, public or private status, and third-party post or message IDs used to track sync results. Public notes can be read publicly; private notes are served only through authenticated features.
             </li>
             <li>
@@ -144,7 +150,7 @@ const lastUpdated = '25 December 2026';
             Public notes appear in HappyNotes's public notes listing and can also be read by anyone who has the link. Once a note is synced or posted to a third-party service, the copy is governed by that service's own privacy policy and retention rules; deleting your HappyNotes account does not automatically delete copies already posted there.
           </p>
           <p>
-            The HappyNotes API runs on a RackNerd VPS behind Cloudflare. Image upload and image hosting use Microsoft Azure. Cloudflare, RackNerd, Microsoft Azure, Google, Apple, and any sync service you connect may process the technical data needed to provide their services under their own terms.
+            The HappyNotes API runs on a RackNerd VPS behind Cloudflare. Image upload and image hosting use Microsoft Azure. Cloudflare, RackNerd, Microsoft Azure, Resend, Google, Apple, and any sync service you connect may process the technical data needed to provide their services under their own terms.
           </p>
 
           <h2>Locations and retention</h2>
