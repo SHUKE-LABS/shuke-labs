@@ -1,7 +1,7 @@
 # `shukelabs-ideas` — public idea-submission intake Worker
 
 Standalone Cloudflare Worker + D1 backing the public "submit an idea" path on
-the my-ai-team page (issue #14). It is the **front half** of the idea →
+the `/ideas` page (issue #14). It is the **front half** of the idea →
 AI-review pipeline: a validated write path into durable D1 intake plus an
 instant, honest *mechanical* receipt. It makes **no** AI value judgement — that
 is the audit ticket (#100), which reaches this store only through the
@@ -68,8 +68,9 @@ automatically when the zone is on the same Cloudflare account; otherwise point a
 CNAME at the Worker manually.
 
 Then, on the site side, set the **public** Turnstile site key in
-`src/config/site.ts` (`TURNSTILE_SITE_KEY`) and flip `IDEA_SUBMISSION_ENABLED`
-to `true` to reveal the form. See [`../docs/idea-intake.md`](../docs/idea-intake.md).
+`src/config/site.ts` (`TURNSTILE_SITE_KEY`). The form shows while
+`IDEA_SUBMISSION_ENABLED` in the same file is `true`, as it is now. See
+[`../docs/idea-intake.md`](../docs/idea-intake.md).
 
 ## Tests
 

@@ -1,6 +1,6 @@
 # Public idea submission
 
-A public "submit an idea" path on the my-ai-team page (issue #14): a single
+A public "submit an idea" path on the `/ideas` page (issue #14): a single
 free-text field → a validated Cloudflare Worker → durable D1 intake → an instant
 mechanical receipt. This is the **front half** of the idea → AI-review pipeline.
 It does **not** make the AI value judgement — that is the audit, the **back
@@ -18,7 +18,7 @@ Worker is the **sole owner** of the D1 store and holds **zero GitHub
 credentials**.
 
 ```
-my-ai-team page (form, flag-gated)
+/ideas page (form, flag-gated)
         │  POST https://ideas.shukelabs.com/submit   { input, turnstileToken }
         ▼
   shukelabs-ideas Worker ── Turnstile verify → sanitise+cap → quota → store ──► D1 submissions (pending)
@@ -87,17 +87,15 @@ Reject receipts are mechanical and distinct (`malformed` / `spam` /
 
 ## Front-end flag state
 
-`IDEA_SUBMISSION_ENABLED` in `src/config/site.ts` defaults to **`false`** — the
-form is not rendered. It stays off until:
+`IDEA_SUBMISSION_ENABLED` in `src/config/site.ts` is **`true`**: `/ideas` shows
+the form and the site header links to the page.
 
-1. the Worker is deployed and its D1 + secrets are provisioned (see
-   [`../worker-ideas/README.md`](../worker-ideas/README.md)),
-2. the real public `TURNSTILE_SITE_KEY` replaces the placeholder in
-   `src/config/site.ts`, and
-3. the audit ticket (#100) is live, so an accepted idea actually gets reviewed.
+Setting it to `false` and redeploying the site removes the form and the header
+link. It does not close the intake:
 
-Flipping the flag to `true` reveals the form; no other change is needed. This
-keeps the form from ever shipping in a broken (no-key, no-verdict) state.
+- `/ideas` is still served, and its two buttons that jump to the form lead
+  nowhere.
+- The Worker does not read the flag, so it still accepts `POST /submit`.
 
 ## Secrets
 
