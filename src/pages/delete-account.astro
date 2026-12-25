@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+
+// Google Play's Data safety form links here for both apps. Keep the facts equal to each app's privacy policy.
+const title = 'Delete your account';
+const description = 'How to delete your HappyNotes or New Words account, what is deleted, and what is kept.';
+const lastUpdated = '26 December 2026';
+const happyNotesEmail = 'dev@shukelabs.com';
+const newWordsEmail = 'newwords.via.stories@gmail.com';
+---
+
+<BaseLayout title={title} description={description}>
+  <Nav />
+  <main class="flex-1">
+    <article class="mx-auto max-w-3xl px-6 pt-6 pb-12">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink">Delete your account</h1>
+      <p class="mt-2 text-sm text-muted">Last updated: {lastUpdated}</p>
+      <div class="prose mt-8">
+        <p>
+          HappyNotes and New Words are made by SHUKE Labs Ltd. You can delete your account
+          yourself, in the app or in a browser. Deletion cannot be undone. It does not cancel an
+          App Store or Google Play subscription; cancel that in the store.
+        </p>
+
+        <h2 id="happynotes">HappyNotes</h2>
+        <ol>
+          <li>Open the app, or go to <a href="https://happynotes.shukelabs.com">happynotes.shukelabs.com</a>, and sign in.</li>
+          <li>Open <strong>Settings</strong> and choose <strong>Delete account</strong>.</li>
+          <li>Confirm.</li>
+        </ol>
+        <p>
+          <strong>Deleted:</strong> your account and all of its notes, at once. The images you
+          uploaded follow, starting about one hour later.
+        </p>
+        <p>
+          <strong>Kept:</strong> copies in our backups, for up to 30 days; images uploaded before
+          25 December 2026, because image storage did not record who uploaded them; images that
+          another user also uploaded or uses; and notes already sent to Telegram, Mastodon, Fanfou
+          or Ember, which you delete there.
+        </p>
+        <p>
+          Cannot sign in? Write from your account's email address to
+          {' '}<a href={`mailto:${happyNotesEmail}?subject=Delete%20my%20HappyNotes%20account`}>{happyNotesEmail}</a>.
+          More in the <a href="/happynotes/privacy/">HappyNotes privacy policy</a>.
+        </p>
+
+        <h2 id="newwords">New Words</h2>
+        <ol>
+          <li>Open the app, or go to <a href="https://newwords.shukebeta.com">newwords.shukebeta.com</a>, and sign in.</li>
+          <li>Open <strong>Settings</strong> and choose <strong>Delete Account</strong>.</li>
+          <li>Confirm.</li>
+        </ol>
+        <p>
+          <strong>Deleted:</strong> your account, word list, progress, favorites and settings, at
+          once.
+        </p>
+        <p>
+          <strong>Kept:</strong> AI-written stories and explanations, with nothing that links them
+          to you; and copies in our backups, for up to 30 days.
+        </p>
+        <p>
+          Cannot sign in? Write from your account's email address to
+          {' '}<a href={`mailto:${newWordsEmail}?subject=Delete%20my%20New%20Words%20account`}>{newWordsEmail}</a>.
+          More in the <a href="https://newwords.shukebeta.com/privacy-policy">New Words privacy policy</a>.
+        </p>
+      </div>
+    </article>
+  </main>
+  <Footer />
+</BaseLayout>
