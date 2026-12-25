@@ -219,7 +219,8 @@ const happyNotesPolicy = {
     deletion: [/请求 Apple 撤销.*不保证撤销成功/],
     avatar: [/由电子邮件哈希生成的 Gravatar 链接；我们保存该地址/, /应用不会加载/],
     email: [
-      /请求验证邮箱时，HappyNotes 会发送验证邮件；.*HappyNotes 会发送密码重置邮件/,
+      /你登录后请求验证邮箱时，HappyNotes 会发送验证邮件；有人在重置密码时填写你账户的邮箱地址，HappyNotes 会发送密码重置邮件/,
+      /如果账户没有密码，这封邮件只说明该账户的登录方式，不含链接/,
       /这些邮件通过 Resend 发送，Resend 会收到你的电子邮件地址和邮件内容，包括其中的一次性链接/,
       /对每封邮件，HappyNotes 会保存该地址、链接令牌的哈希（如有）和时间戳，不保存令牌本身；这些记录会随账户一起删除/,
     ],
@@ -239,7 +240,8 @@ const happyNotesPolicy = {
     deletion: [/asks Apple to revoke.*cannot promise that the revocation succeeds/],
     avatar: [/Gravatar link built from a hash of your email; we store that URL/, /the app does not load/],
     email: [
-      /sends an email-verification mail when you ask for one while signed in, and a password-reset mail when/,
+      /sends an email-verification mail when you ask for one while signed in, and a password-reset mail when someone enters your account's email address in a reset request/,
+      /If the account has no password, that mail names its sign-in methods and has no link/,
       /these mails through Resend, which receives your email address and the content of the mail, including any one-time link/,
       /For each mail, HappyNotes stores the address, a hash of any link token, and timestamps, not the token itself; these records are deleted with your account/,
     ],
