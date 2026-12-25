@@ -14,6 +14,7 @@ export const DEFER_REASON =
   "Your idea cleared review, but today's acceptance quota is already full. It stays in the queue and gets picked up on the next run — no need to resubmit.";
 
 function scopePhrase(verdict) {
+  if (verdict.valid === false) return 'the review could not read a clear verdict';
   if (verdict.security === 'abuse') return 'flagged as an abuse/injection attempt';
   if (verdict.scope === 'out-of-scope') return 'out of SHUKE Labs scope';
   if (verdict.value === 'thin') return 'in scope but too thin to queue';
@@ -79,10 +80,16 @@ export async function runAudit(pending, deps) {
         continue;
       }
 
-      const verdict = await judge(item);
+      let verdict = await judge(item);
+      if (verdict.valid === false) {
+        // One more try only. Two unreadable replies reject the idea: left
+        // pending, ideas that always fail would fill the oldest-first batch.
+        log(`unreadable verdict for ${item.id} — judging once more`);
+        verdict = await judge(item);
+      }
       const base = {
         id: item.id,
-        security_verdict: verdict.security === 'abuse' ? 'abuse' : 'benign',
+        security_verdict: verdict.security,
         scope_reason: scopePhrase(verdict),
         authored_reason: verdict.reason,
       };

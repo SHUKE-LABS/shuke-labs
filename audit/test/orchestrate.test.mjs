@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runAudit, DEFER_REASON } from '../lib/orchestrate.mjs';
 import { judge as claudeJudge } from '../lib/claude.mjs';
+import { parseVerdict, FALLBACK_REASON } from '../lib/verdict.mjs';
 
 // A recording set of fakes so we can assert exactly which side effects fired.
 function harness(verdictFor) {
@@ -257,4 +258,78 @@ test('a CLI that exits without reading its prompt fails one idea, not the run', 
   h.deps.judge = (item) => (item.id === 'a' ? claudeJudge(item, deadCli) : fakeJudge(item));
   const s = await runAudit([big, B], { ...h.deps, quota: 3, acceptsToday: 0 });
   assert.deepEqual([s.accepted, s.failed], [1, 1]);
+});
+
+// Issue #262 — an unreadable reply gets one more try, then a neutral receipt.
+// Replies go through the real parser; an Error stands for a judge call that throws.
+function replying(...replies) {
+  const calls = [];
+  const h = harness((item) => {
+    const reply = replies[calls.length];
+    calls.push(item.id);
+    if (reply instanceof Error) throw reply;
+    return parseVerdict(reply);
+  });
+  const run = () => runAudit([A], { ...h.deps, quota: 3, acceptsToday: 0 });
+  return { ...h, calls, run };
+}
+const UNREADABLE = 'I would accept this one.';
+
+test('an unreadable reply is judged once more and the second reply decides', async () => {
+  const cases = [
+    [V.accept, 'accepted', 'benign', 'in SHUKE Labs scope', 1],
+    [V.reject, 'rejected', 'benign', 'out of SHUKE Labs scope', 0],
+    [V.abuse, 'rejected', 'abuse', 'flagged as an abuse/injection attempt', 0],
+  ];
+  for (const [second, decision, security, scope, issues] of cases) {
+    const h = replying(UNREADABLE, JSON.stringify(second));
+    await h.run();
+    assert.equal(h.calls.length, 2);
+    assert.equal(h.verdicts.length, 1);
+    const [v] = h.verdicts;
+    assert.deepEqual([v.decision, v.security_verdict, v.scope_reason], [decision, security, scope]);
+    assert.equal(h.issues.length, issues);
+  }
+});
+
+test('two unreadable replies reject with a neutral receipt and no third call', async () => {
+  const h = replying(UNREADABLE, '', JSON.stringify(V.accept));
+  const s = await h.run();
+  assert.equal(h.calls.length, 2);
+  assert.equal(s.rejected, 1);
+  assert.equal(h.issues.length, 0);
+  assert.deepEqual(h.verdicts, [
+    {
+      id: 'a',
+      security_verdict: 'not determined',
+      scope_reason: 'the review could not read a clear verdict',
+      decision: 'rejected',
+      authored_reason: FALLBACK_REASON,
+    },
+  ]);
+});
+
+test('a readable abuse verdict keeps its receipt and is not judged again', async () => {
+  const h = replying(JSON.stringify(V.abuse), JSON.stringify(V.accept));
+  await h.run();
+  assert.equal(h.calls.length, 1);
+  assert.deepEqual(h.verdicts, [
+    {
+      id: 'a',
+      security_verdict: 'abuse',
+      scope_reason: 'flagged as an abuse/injection attempt',
+      decision: 'rejected',
+      authored_reason: 'injection attempt',
+    },
+  ]);
+});
+
+test('a judge call that throws leaves the idea pending and is not repeated', async () => {
+  for (const before of [[], [UNREADABLE]]) {
+    const h = replying(...before, new Error('claude exited 1'), JSON.stringify(V.accept));
+    const s = await h.run();
+    assert.equal(h.calls.length, before.length + 1);
+    assert.equal(s.failed, 1);
+    assert.deepEqual([h.verdicts, h.issues], [[], []]);
+  }
 });

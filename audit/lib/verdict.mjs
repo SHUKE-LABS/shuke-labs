@@ -38,12 +38,14 @@ function cleanAcceptance(value) {
 }
 
 /**
- * Extract the last fenced ```json block, else the last {...} object.
+ * Extract the last fenced ```json block, else the outermost {...} object.
+ * A fence counts only at the start of a line: a JSON string cannot hold a raw
+ * line break, so backticks inside the verdict's text never end the block.
  * @param {string} text
  * @returns {string|null}
  */
 function extractJsonBlock(text) {
-  const fenced = [...text.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)];
+  const fenced = [...text.matchAll(/^[ \t]*```(?:json)?\s*([\s\S]*?)^[ \t]*```/gim)];
   if (fenced.length) return fenced[fenced.length - 1][1].trim();
   const first = text.indexOf('{');
   const last = text.lastIndexOf('}');
@@ -53,13 +55,15 @@ function extractJsonBlock(text) {
 
 /**
  * Parse the model's reply into a validated verdict. Fail-closed to reject.
+ * `valid: false` means the reply was unreadable. That says nothing about the
+ * submission, so `security` is then 'not determined', never 'abuse'.
  *
  * @param {string} modelOutput - raw text from the judge
  * @returns {{ security: string, scope: string, value: string, decision: 'accept'|'reject', reason: string, valid: boolean }}
  */
 export function parseVerdict(modelOutput) {
   const reject = (reason) => ({
-    security: 'abuse',
+    security: 'not determined',
     scope: 'out-of-scope',
     value: 'thin',
     decision: 'reject',

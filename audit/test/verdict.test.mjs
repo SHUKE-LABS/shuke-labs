@@ -31,6 +31,50 @@ test('bare-object (no fence) still parses', () => {
   assert.equal(v.valid, true);
 });
 
+// Issue #262 — backticks inside the verdict's text are not a fence.
+const TICKS = '```';
+const fenced = (obj, indent) => `${TICKS}json\n${JSON.stringify(obj, null, indent)}\n${TICKS}`;
+
+test('a triple backtick inside a text field does not end the fenced block', () => {
+  const text = `Render ${TICKS}js blocks${TICKS} with colours`;
+  for (const indent of [undefined, 2]) {
+    for (const field of ['problem', 'reason']) {
+      const v = parseVerdict(fenced({ ...accept, [field]: text }, indent));
+      assert.deepEqual([v.valid, v.decision, v[field]], [true, 'accept', text]);
+    }
+    const acceptance = [text, `${TICKS}js at the start of an item`];
+    const v = parseVerdict(fenced({ ...accept, acceptance }, indent));
+    assert.deepEqual([v.valid, v.decision, v.acceptance], [true, 'accept', acceptance]);
+  }
+});
+
+test('the last fenced block wins when both blocks contain backticks', () => {
+  const draft = { ...accept, decision: 'reject', value: 'thin', reason: `draft ${TICKS}` };
+  const final = { ...accept, reason: `final ${TICKS}` };
+  const v = parseVerdict(`${fenced(draft)}\nFinal answer:\n${fenced(final)}`);
+  assert.deepEqual([v.valid, v.decision, v.reason], [true, 'accept', final.reason]);
+});
+
+test('a reply whose fences are not on their own lines still parses', () => {
+  const body = JSON.stringify({ ...accept, problem: `Use ${TICKS} here` });
+  for (const reply of [
+    `Verdict: ${body}`,
+    `${TICKS}json\n${body}${TICKS}`,
+    `${TICKS}json ${body} ${TICKS}`,
+    `Verdict: ${TICKS}json\n${body}\n${TICKS}`,
+  ]) {
+    const v = parseVerdict(reply);
+    assert.deepEqual([v.valid, v.decision, v.problem], [true, 'accept', `Use ${TICKS} here`], reply);
+  }
+});
+
+test('an unreadable reply is not reported as abuse', () => {
+  for (const bad of ['', 'I would accept this one.', '{ broken', '{"security":"abuse"}']) {
+    const v = parseVerdict(bad);
+    assert.deepEqual([v.valid, v.decision, v.security], [false, 'reject', 'not determined']);
+  }
+});
+
 test('empty / non-string output fails closed to reject', () => {
   for (const bad of ['', '   ', null, undefined, 42, {}]) {
     const v = parseVerdict(bad);
