@@ -203,34 +203,48 @@ test('privacy policies: show the date of their last change', { skip: !hasDist &&
   }
 });
 
-// Issue #247 — each language section must describe what the released app and API
+// Issues #247, #259 — each language section must describe what the released app and API
 // do, so a correction made in one language cannot be missed in the other.
 const happyNotesPolicy = {
   zh: {
     appleSignIn: [/通过 Apple 登录同样是可选的/, /Apple 账户标识、电子邮件地址（可能是 Apple 的私密转发地址）/, /Apple 是否已验证该邮箱/, /保存该账户标识和 Apple 签发的刷新令牌/],
     historyImport: [/只有在你主动发起时/, /已关联的饭否或 Mastodon 账户读取帖子和照片/, /保存为私密笔记/, /来源、账户、进度和最近一次错误/, /照片会重新托管.*公开 URL/],
-    deletion: [/图片文件不会随账户删除/, /请求 Apple 撤销.*不保证撤销成功/],
-    avatar: [/由电子邮件哈希生成的 Gravatar 链接；我们保存该地址/, /应用不会加载/, /公开笔记列表会.*返回这个地址/],
-    gravatarLoads: /加载图片时|Gravatar（Automattic）/,
+    imageRemoval: [
+      /上传的图片（包括导入时重新托管的照片）会在后台删除，约在账户删除一小时后开始/,
+      /只有仅由你的账户上传、且没有出现在其他用户笔记中的图片才会删除/,
+      /2026 年 12 月 25 日之前上传的图片会保留，因为当时图片存储没有记录上传者/,
+      /共享缓存中的副本在约 9 天内仍可能加载；已经加载过该图片的浏览器可能会更久地保留/,
+      /图片删除后，我们的备份中还会保留一份副本，最多 30 天，与数据库备份相同/,
+    ],
+    deletion: [/请求 Apple 撤销.*不保证撤销成功/],
+    avatar: [/由电子邮件哈希生成的 Gravatar 链接；我们保存该地址/, /应用不会加载/],
+    outdated: /加载图片时|Gravatar（Automattic）|图片文件不会随账户删除|公开笔记列表会[^。]*返回/,
   },
   en: {
     appleSignIn: [/Sign in with Apple is also optional/, /Apple account identifier, email address \(which may be an Apple private relay address\)/, /whether Apple has verified it/, /store that identifier and a refresh token issued by Apple/],
     historyImport: [/runs only when you start it/, /reads posts and photos from the Fanfou or Mastodon account you linked/, /saves them as private notes/, /source, account, progress, and last error/, /Photos are re-hosted at public image URLs/],
-    deletion: [/image files are not removed with the account/, /asks Apple to revoke.*cannot promise that the revocation succeeds/],
-    avatar: [/Gravatar link built from a hash of your email; we store that URL/, /the app does not load/, /public notes listing returns that URL/],
-    gravatarLoads: /when the image loads|Gravatar \(Automattic\)/,
+    imageRemoval: [
+      /Uploaded images, including photos re-hosted by an import, are removed in the background, starting about one hour after the account is deleted/,
+      /only when your account is the only one that uploaded it and no other user's note contains it/,
+      /Images uploaded before 25 December 2026 are kept, because image storage did not record who uploaded them/,
+      /can still load from shared caches for about 9 days, and a browser that already loaded it can keep its own copy longer/,
+      /A copy also stays in our backup for up to 30 days after the removal, like the database backups/,
+    ],
+    deletion: [/asks Apple to revoke.*cannot promise that the revocation succeeds/],
+    avatar: [/Gravatar link built from a hash of your email; we store that URL/, /the app does not load/],
+    outdated: /when the image loads|Gravatar \(Automattic\)|image files are not removed|public notes listing returns/,
   },
 };
 
 for (const [lang, expected] of Object.entries(happyNotesPolicy)) {
-  test(`HappyNotes privacy policy (${lang}): Apple sign-in, import, kept images, avatar`, { skip: !hasDist && 'dist/ not built' }, () => {
+  test(`HappyNotes privacy policy (${lang}): Apple sign-in, import, image removal, avatar`, { skip: !hasDist && 'dist/ not built' }, () => {
     const html = read('happynotes', 'privacy', 'index.html').replace(/\s+/g, ' ');
     const section = html.match(new RegExp(`<section lang="${lang}"[^>]*>.*?</section>`))?.[0] ?? '';
     assert.ok(section, `${lang} section found`);
-    for (const topic of ['appleSignIn', 'historyImport', 'deletion', 'avatar']) {
+    for (const topic of ['appleSignIn', 'historyImport', 'imageRemoval', 'deletion', 'avatar']) {
       for (const statement of expected[topic]) assert.match(section, statement, topic);
     }
-    assert.doesNotMatch(section, expected.gravatarLoads);
+    assert.doesNotMatch(section, expected.outdated);
   });
 }
 
