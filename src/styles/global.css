@@ -116,4 +116,15 @@
     background: var(--color-surface-soft);
     box-shadow: 0 12px 30px rgb(15 23 42 / 0.08);
   }
+  /* A row of phone screenshots. */
+  .prose .shots {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .prose .shots img {
+    margin: 0;
+  }
 }
