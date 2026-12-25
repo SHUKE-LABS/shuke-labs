@@ -24,7 +24,7 @@ const lastUpdated = '25 December 2026';
           <h2>我们处理哪些信息</h2>
           <ul>
             <li>
-              <strong>账户和登录：</strong>用户名、电子邮件地址、头像地址、账户创建时间、验证状态，以及密码登录所需的认证信息。头像地址可能是由电子邮件哈希生成的 Gravatar 链接；我们保存该地址，但应用不会加载这张图片。公开笔记列表会随每位作者的笔记返回这个地址。Google 登录是可选的；若你选择它，我们会收到 Google 账户标识、电子邮件地址及 Google 是否已验证该邮箱，并用它们创建或关联 HappyNotes 账户。在 iOS 上，通过 Apple 登录同样是可选的；若你选择它，我们会收到 Apple 账户标识、电子邮件地址（可能是 Apple 的私密转发地址）及 Apple 是否已验证该邮箱，用它们创建或关联账户，并保存该账户标识和 Apple 签发的刷新令牌（refresh token）。
+              <strong>账户和登录：</strong>用户名、电子邮件地址、头像地址、账户创建时间、验证状态，以及密码登录所需的认证信息。头像地址可能是由电子邮件哈希生成的 Gravatar 链接；我们保存该地址，但应用不会加载这张图片。Google 登录是可选的；若你选择它，我们会收到 Google 账户标识、电子邮件地址及 Google 是否已验证该邮箱，并用它们创建或关联 HappyNotes 账户。在 iOS 上，通过 Apple 登录同样是可选的；若你选择它，我们会收到 Apple 账户标识、电子邮件地址（可能是 Apple 的私密转发地址）及 Apple 是否已验证该邮箱，用它们创建或关联账户，并保存该账户标识和 Apple 签发的刷新令牌（refresh token）。
             </li>
             <li>
               <strong>笔记：</strong>笔记正文、Markdown 设置、标签、创建/修改/删除时间、公开或私密状态，以及用于记录同步结果的第三方帖子或消息编号。公开笔记可以被公开读取；私密笔记只通过需要登录的功能提供。
@@ -78,7 +78,7 @@ const lastUpdated = '25 December 2026';
             你可以在应用内删除账户。确认后，账户及其所有笔记会立即删除；数据库备份中的副本会在最多 30 天内随备份到期而消失。已经发布到 Telegram、Mastodon、饭否或 Ember 等服务的副本，需要你按照相应服务的功能另行删除。
           </p>
           <p>
-            图片文件不会随账户删除，包括你上传的图片和导入时重新托管的照片：图片存储没有记录文件属于哪个账户，因此这些公开链接可能仍可访问。
+            你上传的图片（包括导入时重新托管的照片）会在后台删除，约在账户删除一小时后开始。只有仅由你的账户上传、且没有出现在其他用户笔记中的图片才会删除。2026 年 12 月 25 日之前上传的图片会保留，因为当时图片存储没有记录上传者。图片删除后，共享缓存中的副本在约 9 天内仍可能加载；已经加载过该图片的浏览器可能会更久地保留自己的副本。图片删除后，我们的备份中还会保留一份副本，最多 30 天，与数据库备份相同。
           </p>
           <p>
             如果你曾通过 Apple 登录，删除账户时 HappyNotes 会请求 Apple 撤销已保存的刷新令牌，但不保证撤销成功；撤销失败不会阻止账户删除。
@@ -103,7 +103,7 @@ const lastUpdated = '25 December 2026';
           <h2>What we process</h2>
           <ul>
             <li>
-              <strong>Account and sign-in data:</strong> username, email address, avatar URL, account creation time, verification status, and the authentication data needed for password sign-in. The avatar URL may be a Gravatar link built from a hash of your email; we store that URL, but the app does not load the image. The public notes listing returns that URL with each author's notes. Google sign-in is optional; if you choose it, we receive your Google account identifier, email address, and whether Google has verified it, and use them to create or link your HappyNotes account. On iOS, Sign in with Apple is also optional; if you choose it, we receive your Apple account identifier, email address (which may be an Apple private relay address), and whether Apple has verified it, use them to create or link your account, and store that identifier and a refresh token issued by Apple.
+              <strong>Account and sign-in data:</strong> username, email address, avatar URL, account creation time, verification status, and the authentication data needed for password sign-in. The avatar URL may be a Gravatar link built from a hash of your email; we store that URL, but the app does not load the image. Google sign-in is optional; if you choose it, we receive your Google account identifier, email address, and whether Google has verified it, and use them to create or link your HappyNotes account. On iOS, Sign in with Apple is also optional; if you choose it, we receive your Apple account identifier, email address (which may be an Apple private relay address), and whether Apple has verified it, use them to create or link your account, and store that identifier and a refresh token issued by Apple.
             </li>
             <li>
               <strong>Notes:</strong> note content, Markdown setting, tags, created/updated/deleted times, public or private status, and third-party post or message IDs used to track sync results. Public notes can be read publicly; private notes are served only through authenticated features.
@@ -157,7 +157,7 @@ const lastUpdated = '25 December 2026';
             You can delete your account in the app. After confirmation, the account and all of its notes are deleted immediately; copies in database backups expire as those backups age out, within 30 days. Copies already posted to Telegram, Mastodon, Fanfou, Ember, or another connected service must be deleted through that service.
           </p>
           <p>
-            Uploaded image files are not removed with the account. This includes photos re-hosted by an import. Image storage does not record which account a file belongs to, so those public URLs may keep working.
+            Uploaded images, including photos re-hosted by an import, are removed in the background, starting about one hour after the account is deleted. An image is removed only when your account is the only one that uploaded it and no other user's note contains it. Images uploaded before 25 December 2026 are kept, because image storage did not record who uploaded them. After an image is removed, a copy can still load from shared caches for about 9 days, and a browser that already loaded it can keep its own copy longer. A copy also stays in our backup for up to 30 days after the removal, like the database backups.
           </p>
           <p>
             If you used Sign in with Apple, HappyNotes asks Apple to revoke the stored refresh token when you delete the account. We cannot promise that the revocation succeeds; a failed revocation does not stop the deletion.
