@@ -3,10 +3,10 @@
 The site is a static Astro build (`npm run build` → `dist/`) served from
 **Cloudflare Pages**, one project with two branches:
 
-| Branch | Environment | Domain | D1 binding |
-|--------|-------------|--------|------------|
-| `prod` | Production  | `shukelabs.com` (apex) | D1-prod |
-| `main` | Preview     | `beta.shukelabs.com`   | D1-beta |
+| Branch | Environment | Domain |
+|--------|-------------|--------|
+| `prod` | Production  | `shukelabs.com` (apex) |
+| `main` | Preview     | `beta.shukelabs.com`   |
 
 Every other branch (feature/PR branches) is also a Preview deployment and
 shares the beta (non-prod) environment — harmless, since nothing but `prod`
@@ -43,10 +43,11 @@ repo's Actions history. The dispatch itself is the deliberate gate: you pick the
 ref and click Run.
 
 CF Pages differentiates deployments by **branch**, not by an env-var switch, so
-this branch split is what keeps prod-only pushes on the apex. Env vars and bindings (including
-the per-environment D1 namespace) are set separately for Production vs Preview
-in the Pages project settings — that is what keeps the like counter's prod and
-beta counts isolated (#97).
+this branch split is what keeps prod-only pushes on the apex.
+
+The Pages project has no bindings. The like counter is a standalone Worker with
+one D1 database; it keeps prod and beta counts apart by the request `Origin`
+(#97). See [`like-counter.md`](./like-counter.md).
 
 ## One-time cutover runbook (GitHub Pages → Cloudflare Pages)
 
@@ -58,8 +59,7 @@ deploy until that cut — so verify first, cut last.
 
 a. **Create / confirm the CF Pages project** for this repo. Build command
    `npm run build`, build output directory `dist`, Node 22. No Astro adapter —
-   the output is pure static `dist/` (Functions, if later added for likes, live
-   in `/functions` and still need no adapter).
+   the output is pure static `dist/`.
 
 b. **Configure the two environments.** Set the **production branch to `prod`**.
    Leave `main` as a preview branch and attach the custom domain
@@ -71,8 +71,7 @@ b. **Configure the two environments.** Set the **production branch to `prod`**.
    unproxied/external record silently falls back to production. The `main.*`
    branch alias only exists once `main` is a preview branch *and* has a preview
    deployment, so flip the production branch and trigger a `main` build before
-   repointing beta. D1-prod/D1-beta bindings belong to the like-counter work
-   (#93/#97) and are not configured yet.
+   repointing beta.
 
 c. **Create the `prod` branch** from `main`'s tip and push it, so CF Pages has a
    production deployment to publish:

@@ -41,7 +41,7 @@ Both tiers are served from **Cloudflare Pages** (one project, two branches):
 - **Beta** (`beta.shukelabs.com`, the `main` branch) auto-deploys on every merge to `main`.
 - **Production** (`shukelabs.com`, the `prod` branch) is a gated promotion: dispatch the **"Release to production"** workflow (a chosen ref → `prod`) after beta is verified — nothing ships to production automatically on a merge to `main`.
 
-Full model, per-environment D1 bindings, and the one-time cutover runbook are in [`docs/deploy.md`](docs/deploy.md).
+The full model and the one-time cutover runbook are in [`docs/deploy.md`](docs/deploy.md).
 
 ## Blog cadence
 
@@ -61,8 +61,8 @@ A post can record who chose its topic in the non-rendered `topicSource`
 ## Post likes
 
 Blog posts carry an anonymous, global like counter — a real cross-visitor
-count shared by prod and beta, backed by a standalone Cloudflare Worker + D1
-(`worker/`). Design, API, and deploy steps are in
+count, kept separately for prod and beta, backed by a standalone Cloudflare
+Worker + D1 (`worker/`). Design, API, and deploy steps are in
 [`docs/like-counter.md`](docs/like-counter.md).
 
 ## Idea submission
