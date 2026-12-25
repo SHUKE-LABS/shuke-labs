@@ -4,10 +4,25 @@
 // with no code change. The prompt is written to stdin (never argv) so a long or
 // odd submission can't overflow the command line, and the untrusted submission
 // text stays fenced by buildJudgementPrompt.
+//
+// Anyone can submit that text, so the CLI gets no tools and none of the job's
+// credentials except the model token it needs (issue #261).
 
 import { spawn } from 'node:child_process';
 import { buildJudgementPrompt } from './prompt.mjs';
 import { parseVerdict } from './verdict.mjs';
+
+// `--tools ''` turns every built-in tool off; without it the CLI offers its defaults.
+const JUDGE_ARGS = ['-p', '--output-format', 'text', '--tools', ''];
+
+// Only ideas.mjs (the intake secret) and `gh` (the tokens) need these.
+const WITHHELD_ENV = ['INTERNAL_SECRET', 'GH_TOKEN', 'GITHUB_TOKEN'];
+
+function judgeEnv() {
+  const env = { ...process.env };
+  for (const name of WITHHELD_ENV) delete env[name];
+  return env;
+}
 
 /**
  * Spawn the CLI, feed the prompt on stdin, collect stdout.
@@ -17,9 +32,9 @@ import { parseVerdict } from './verdict.mjs';
  */
 function runClaude(prompt, opts = {}) {
   const bin = opts.bin || 'claude';
-  const args = opts.args || ['-p', '--output-format', 'text'];
+  const args = opts.args || JUDGE_ARGS;
   return new Promise((resolve, reject) => {
-    const child = spawn(bin, args, { stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawn(bin, args, { env: judgeEnv(), stdio: ['pipe', 'pipe', 'pipe'] });
     let out = '';
     let err = '';
     child.stdout.on('data', (d) => (out += d));

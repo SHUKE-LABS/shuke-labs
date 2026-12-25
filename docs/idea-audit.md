@@ -74,12 +74,26 @@ The authored `reason` is written in the settled blog voice
 rules are **interpolated verbatim** into the prompt, not merely referenced,
 because the reason is public-facing brand surface (the shareable artefact).
 
+### No tools, no job secrets
+
+Anyone can submit text, so the judge does not rely on the prompt alone:
+
+- **No tools.** `lib/claude.mjs` passes `--tools ""`, which turns off every
+  built-in tool. Without that flag, `claude -p` offers the model its default set.
+- **No intake secret or GitHub tokens.** `lib/claude.mjs` removes
+  `INTERNAL_SECRET`, `GH_TOKEN` and `GITHUB_TOKEN` from the judge's environment.
+  Only `lib/ideas.mjs` and `gh` need them. The judge keeps `ANTHROPIC_BASE_URL`
+  and `ANTHROPIC_AUTH_TOKEN`, because the CLI calls the model with them.
+- **No token on disk.** The workflow checks out with `persist-credentials: false`,
+  so the job's GitHub token is not left in the git configuration.
+
 ## Accept authors a raw report, not a delivery-ready ticket
 
 The judge runs **blind**: `claude -p` with the submission on stdin and **no
-tools** (`lib/claude.mjs`), so it cannot read the repo. Its honest ceiling is a
-**raw report** — the *what* and *why*, never a grounded *how*. On accept it
-authors three ticket fields alongside the submitter-facing `reason`:
+tools** ([above](#no-tools-no-job-secrets)), so it cannot read the repo. Its
+honest ceiling is a **raw report** — the *what* and *why*, never a grounded
+*how*. On accept it authors three ticket fields alongside the submitter-facing
+`reason`:
 
 - `problem` — a standalone problem statement (restates the need; does not echo the submission);
 - `outOfScope` — a one-line scope boundary;
