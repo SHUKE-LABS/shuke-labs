@@ -41,11 +41,11 @@ See the [HappyNotes privacy policy](/happynotes/privacy).
 
 ## See it in action
 
-[![HappyNotes notes timeline showing three dated demo notes with inline tags](/images/products/happynotes-timeline.jpg)](/images/products/happynotes-timeline.jpg)
-
-[![HappyNotes note editor showing the public note "A calmer morning" with the hashtags #focus and #morning](/images/products/happynotes-editor.jpg)](/images/products/happynotes-editor.jpg)
-
-[![HappyNotes tags view grouping demo notes by ideas, focus, morning, reading, and craft](/images/products/happynotes-tags.jpg)](/images/products/happynotes-tags.jpg)
+<div class="shots">
+  <a href="/images/products/happynotes-day.jpg"><img src="/images/products/happynotes-day.jpg" alt="HappyNotes day view showing three demo notes from one day, each with its time and tags" /></a>
+  <a href="/images/products/happynotes-write.jpg"><img src="/images/products/happynotes-write.jpg" alt="HappyNotes note editor with a Markdown note called A gentle Saturday" /></a>
+  <a href="/images/products/happynotes-tag-cloud.jpg"><img src="/images/products/happynotes-tag-cloud.jpg" alt="HappyNotes tags page listing demo tags such as walks, photography and garden" /></a>
+</div>
 
 ## Platforms
 

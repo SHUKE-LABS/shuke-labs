@@ -50,9 +50,11 @@ Speak needs the microphone. It uses the platform speech recognizer, which may se
 
 ## See it in action
 
-[![NewWords vocabulary list showing two saved Spanish words with generated meanings](/images/products/newwords-list.jpg)](/images/products/newwords-list.jpg)
-
-[![NewWords word detail showing the generated explanation and example sentences for madrugada](/images/products/newwords-detail.jpg)](/images/products/newwords-detail.jpg)
+<div class="shots">
+  <a href="/images/products/newwords-words.jpg"><img src="/images/products/newwords-words.jpg" alt="NewWords vocabulary list showing the saved words wander, curious and bright" /></a>
+  <a href="/images/products/newwords-word.jpg"><img src="/images/products/newwords-word.jpg" alt="NewWords word card for wander with its meaning, an example and the hedgehog mascot" /></a>
+  <a href="/images/products/newwords-stories.jpg"><img src="/images/products/newwords-stories.jpg" alt="NewWords stories page showing two short stories with the words they use" /></a>
+</div>
 
 ## Platforms
 
