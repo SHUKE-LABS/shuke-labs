@@ -144,6 +144,9 @@ const copy = locale === 'zh'
     const turnstileText = locale === 'zh-CN'
       ? '请先完成反机器人验证。'
       : 'Please complete the anti-bot check.';
+    const turnstileMissingText = locale === 'zh-CN'
+      ? '反机器人验证尚未加载。请稍等片刻再试。如果启用了内容拦截器或网络过滤，请放行 challenges.cloudflare.com，复制已写的内容后刷新页面。也可以发邮件到 contact@shukelabs.com 联系我们。'
+      : 'The anti-bot check has not loaded. Wait a moment and try again. If a content blocker or network filter is on, allow challenges.cloudflare.com, copy your text and reload the page. You can also email contact@shukelabs.com.';
     const networkText = locale === 'zh-CN' ? '网络错误，请稍后再试。' : 'Network error. Please try again.';
     // Keyed by the Worker's `error` code; its `message` is English only.
     const rejectionTexts: Record<string, string> = locale === 'zh-CN'
@@ -234,7 +237,8 @@ const copy = locale === 'zh'
         return;
       }
       if (!token) {
-        showResult(turnstileText, false);
+        // Without `window.turnstile` its script never ran, so no check is on the page.
+        showResult('turnstile' in window ? turnstileText : turnstileMissingText, false);
         return;
       }
 

@@ -1,4 +1,4 @@
-// Behaviour tests for the comment form (issue #249). They run the client script
+// Behaviour tests for the comment form (issues #249 and #264). They run the client script
 // from the built Ferry pages against a small DOM stub and a scripted `fetch`, so
 // they cover the shipped code without a browser. Real layout and the real
 // Turnstile widget are not covered.
@@ -8,6 +8,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import vm from 'node:vm';
+import { clientScript } from './client-script.mjs';
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'dist');
 const skip = !existsSync(dist) && 'dist/ not built';
@@ -77,9 +78,7 @@ function builtComments(locale) {
   const html = readFileSync(PAGES[locale], 'utf8');
   const section = html.match(/<section\b[^>]*\sdata-comments\b[\s\S]*?<\/section>/)?.[0];
   assert.ok(section, 'comments section found');
-  const script = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)]
-    .map(([, source]) => source)
-    .find((source) => source.includes('[data-comments]'));
+  const script = clientScript(html, '[data-comments]');
   assert.ok(script, 'comments client module found');
   const hidden = (className) => {
     const tag = section.match(new RegExp(`<\\w+[^>]*class="${className}\\b[^>]*>`))?.[0];
@@ -95,8 +94,9 @@ function builtComments(locale) {
 }
 
 // Loads the page. GETs and POSTs take the next entry of `gets` and `posts`; an
-// Error entry is a rejected fetch.
-async function loadPage(locale, { gets, posts = [] }) {
+// Error entry is a rejected fetch. `turnstile` is the anti-bot check's state:
+// 'solved', 'unsolved', or 'missing' when its script never ran.
+async function loadPage(locale, { gets, posts = [], turnstile = 'solved' }) {
   const built = builtComments(locale);
   const answers = { GET: [...gets], POST: [...posts] };
   const requests = [];
@@ -105,7 +105,7 @@ async function loadPage(locale, { gets, posts = [] }) {
   const body = node({ value: '' });
   const name = node({ value: '' });
   const version = node({ value: '' });
-  const token = node({ value: 'token' });
+  const token = turnstile === 'missing' ? null : node({ value: turnstile === 'solved' ? 'token' : '' });
   const button = node({ disabled: false });
   const list = node();
   const result = node();
@@ -133,7 +133,7 @@ async function loadPage(locale, { gets, posts = [] }) {
   };
 
   vm.runInNewContext(built.script, {
-    window: { turnstile: { reset: () => (turnstileResets += 1) } },
+    window: turnstile === 'missing' ? {} : { turnstile: { reset: () => (turnstileResets += 1) } },
     document: {
       querySelectorAll: (selector) => (selector === '[data-comments]' ? [root] : []),
       createElement: () => node(),
@@ -171,6 +171,9 @@ const TEXT = {
   zh: {
     success: '评论已发布。',
     fallback: '评论暂时不可用，请稍后再试。',
+    unsolved: '请先完成反机器人验证。',
+    missing:
+      '反机器人验证尚未加载。请稍等片刻再试。如果启用了内容拦截器或网络过滤，请放行 challenges.cloudflare.com，复制已写的内容后刷新页面。也可以发邮件到 contact@shukelabs.com 联系我们。',
     codes: {
       forbidden: '请在 shukelabs.com 网站上发表评论。',
       malformed: '评论为空，或某项内容过长。请检查各项内容，重新完成验证后再发表。',
@@ -181,6 +184,9 @@ const TEXT = {
   en: {
     success: 'Your comment is live.',
     fallback: 'Comments are unavailable right now. Please try again later.',
+    unsolved: 'Please complete the anti-bot check.',
+    missing:
+      'The anti-bot check has not loaded. Wait a moment and try again. If a content blocker or network filter is on, allow challenges.cloudflare.com, copy your text and reload the page. You can also email contact@shukelabs.com.',
     codes: {
       forbidden: 'Please comment from the shukelabs.com site.',
       malformed:
@@ -234,6 +240,18 @@ for (const locale of ['zh', 'en']) {
     assert.equal(page.list.children.length, 2);
     assert.match(page.list.textContent, /mine/);
   });
+
+  for (const turnstile of ['missing', 'unsolved']) {
+    test(`${locale}: a submit with the anti-bot check ${turnstile} says so and sends nothing`, { skip }, async () => {
+      const page = await loadPage(locale, { gets: [listing('first')], turnstile });
+      await page.post('mine');
+      assert.equal(page.result.textContent, text[turnstile]);
+      assert.equal(page.failed(), true);
+      assert.deepEqual(page.requests, [`GET ${COMMENTS_URL}`]);
+      assert.equal(page.body.value, 'mine', 'the draft is kept');
+      assert.equal(page.button.disabled, false);
+    });
+  }
 
   const rejections = {
     ...Object.fromEntries(

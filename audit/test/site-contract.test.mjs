@@ -9,6 +9,7 @@ import { readFileSync, existsSync, statSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { clientScript } from './client-script.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dist = join(root, 'dist');
@@ -290,9 +291,7 @@ test('Ferry pages carry the generic comments form, other products stay opted out
     assert.match(html, /maxlength="80"/);
     assert.match(html, /class="comments-version[^\"]*"/);
 
-    const commentsScript = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)]
-      .map(([, script]) => script)
-      .find((script) => script.includes('[data-comments]'));
+    const commentsScript = clientScript(html, '[data-comments]');
     assert.ok(commentsScript, 'comments client module found');
     assert.match(commentsScript, /textContent/);
     assert.match(commentsScript, /appVersion/);

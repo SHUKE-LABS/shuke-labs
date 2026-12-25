@@ -262,7 +262,13 @@ const steps = [
       const token =
         form.querySelector<HTMLInputElement>('[name="cf-turnstile-response"]')?.value ?? '';
       if (!token) {
-        show('Please complete the anti-bot check.', false);
+        // Without `window.turnstile` its script never ran, so no check is on the page.
+        show(
+          'turnstile' in window
+            ? 'Please complete the anti-bot check.'
+            : 'The anti-bot check has not loaded. Wait a moment and try again. If a content blocker or network filter is on, allow challenges.cloudflare.com, copy your text and reload the page. You can also email contact@shukelabs.com.',
+          false,
+        );
         return;
       }
 
