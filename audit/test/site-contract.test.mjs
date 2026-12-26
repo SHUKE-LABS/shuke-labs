@@ -520,7 +520,7 @@ test('Rewind terms state price, renewal, cancellation, devices, end of subscript
   assert.match(rewind, /USD 5\.00 per month/);
   assert.match(rewind, /USD 49\.99 per year/);
   assert.match(rewind, /renews automatically/);
-  assert.match(rewind, /7-day free trial, once per customer/);
+  assert.match(rewind, /7-day free trial *, once per customer/);
   assert.match(rewind, /When the trial ends, the price of your plan is charged automatically/);
   assert.match(rewind, /If you cancel before then in the Polar customer portal, you pay nothing and your access ends with the trial/);
   assert.match(rewind, /cancel at any time in the Polar customer portal/);
