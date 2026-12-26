@@ -33,18 +33,20 @@ icon_emoji: "⏪"
 
 ## Get Rewind
 
-[Buy Rewind through Polar](https://buy.polar.sh/polar_cl_p0rgpirU9dZhUUyNdt9iCirPFAy51NWhQPITP1zQPEf) with either plan:
+[Start your 7-day free trial through Polar](https://buy.polar.sh/polar_cl_p0rgpirU9dZhUUyNdt9iCirPFAy51NWhQPITP1zQPEf) with either plan:
 
 - Monthly — **USD 5.00**
 - Yearly — **USD 49.99**
 
+Free for 7 days, then the plan's price is charged automatically. Cancel before then in the Polar customer portal and pay nothing. Polar asks for a card when you start.
+
 Not for you? Ask within 14 days of your first payment and we refund it, for any reason ([refund policy](/terms#refund-policy)).
 
-Your license key arrives in the Polar customer portal after purchase. Enter it in Rewind's License dialog to activate the app.
+Your license key arrives in the Polar customer portal as soon as your trial starts. Enter it in Rewind's License dialog to activate the app.
 
 ## Download
 
-Rewind has no trial and needs a license key to open. If you don't have one yet, [get Rewind](#get-rewind) first.
+Rewind needs a license key to open. If you don't have one yet, [start your free trial](#get-rewind) first.
 
 Download the current release for your platform:
 

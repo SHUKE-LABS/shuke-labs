@@ -520,6 +520,9 @@ test('Rewind terms state price, renewal, cancellation, devices, end of subscript
   assert.match(rewind, /USD 5\.00 per month/);
   assert.match(rewind, /USD 49\.99 per year/);
   assert.match(rewind, /renews automatically/);
+  assert.match(rewind, /7-day free trial *, once per customer/);
+  assert.match(rewind, /When the trial ends, the price of your plan is charged automatically/);
+  assert.match(rewind, /If you cancel before then in the Polar customer portal, you pay nothing and your access ends with the trial/);
   assert.match(rewind, /cancel at any time in the Polar customer portal/);
   assert.match(rewind, /keep access until the end of the period you have paid for/);
   assert.match(rewind, /up to five devices/);
@@ -750,12 +753,13 @@ test('Rewind page: supported sources, Claude Code-only fork, search, license bef
   const buy = sectionPart(html, 'get-rewind', /<h2\b/);
   assert.ok(buy.includes('href="https://buy.polar.sh/polar_cl_p0rgpirU9dZhUUyNdt9iCirPFAy51NWhQPITP1zQPEf"'), 'checkout link');
   assert.match(plainText(buy), /Monthly — USD 5\.00 .*Yearly — USD 49\.99/);
+  assert.match(plainText(buy), /Free for 7 days, then the plan.s price is charged automatically\. Cancel before then in the Polar customer portal and pay nothing/);
 
   const download = sectionPart(html, 'download', /<h2\b/);
   const firstLink = download.indexOf('href="https://upgrade.rewind.shukelabs.com/');
   assert.notEqual(firstLink, -1, 'download links found');
   const beforeLinks = download.slice(0, firstLink);
-  assert.match(plainText(beforeLinks), /no trial/);
+  assert.doesNotMatch(plainText(html), /no trial/i);
   assert.match(plainText(beforeLinks), /needs a license key to open/);
   assert.match(beforeLinks, /href="#get-rewind"/);
   for (const file of ['Rewind-x64.dmg', 'Rewind-x64-setup.exe', 'Rewind-x86_64.AppImage', 'Rewind-aarch64.AppImage']) {
