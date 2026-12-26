@@ -263,6 +263,58 @@ for (const [lang, expected] of Object.entries(happyNotesPolicy)) {
   });
 }
 
+// Issue #274 — store forms link to this page, so each language has to cover every topic alone.
+const happyNotesTerms = {
+  zh: [
+    /由新西兰公司 SHUKE Labs Ltd（下称“我们”）提供/,
+    /年满 13 岁/,
+    /笔记和图片归你所有/,
+    /任何人都可以读取公开笔记。图片链接始终是公开 URL/,
+    /请勿使用 HappyNotes：/,
+    /订阅是可选的/,
+    /由 Apple App Store 或 Google Play 销售并收费，价格以商店显示的为准/,
+    /自动续期，直到你在商店账户中取消/,
+    /直到已付费的订阅期结束/,
+    /向你购买订阅的商店申请退款/,
+    /不会取消 App Store 或 Google Play 的订阅/,
+    /按“现状”提供/,
+    /不对因使用或无法使用 HappyNotes 而造成的损失或损害承担责任/,
+    /受新西兰法律管辖.*强制性消费者权利/,
+    /可能会更新本条款/,
+  ],
+  en: [
+    /provided by SHUKE Labs Ltd \("we"\), a New Zealand company/,
+    /at least 13 years old/,
+    /notes and images belong to you/,
+    /Anyone can read a public note\. Image URLs are always public/,
+    /Do not use HappyNotes to:/,
+    /subscription is optional/,
+    /sold and billed by the Apple App Store or Google Play, at the price the store shows/,
+    /renews automatically until you cancel it in your store account/,
+    /until the end of the period you have paid for/,
+    /ask the store where you bought the subscription/,
+    /does not cancel an App Store or Google Play subscription/,
+    /provided "as is"/,
+    /not liable for any loss or damage arising from your use of, or inability to use, HappyNotes/,
+    /governed by the laws of New Zealand.*mandatory consumer rights in your own country/,
+    /may update these terms/,
+  ],
+};
+
+for (const [lang, statements] of Object.entries(happyNotesTerms)) {
+  test(`HappyNotes terms of service (${lang}): every topic, its links, no price`, { skip: !hasDist && 'dist/ not built' }, () => {
+    const html = read('happynotes', 'terms', 'index.html').replace(/\s+/g, ' ');
+    assert.match(html, /<title>HappyNotes Terms of Service\b/);
+    const section = html.match(new RegExp(`<section lang="${lang}"[^>]*>.*?</section>`))?.[0] ?? '';
+    assert.ok(section, `${lang} section found`);
+    for (const statement of statements) assert.match(section, statement);
+    for (const href of ['/happynotes/privacy/', '/delete-account/', 'mailto:dev@shukelabs.com']) {
+      assert.ok(section.includes(`href="${href}"`), `links to ${href}`);
+    }
+    assert.doesNotMatch(section, /[$¥€£]\s?\d|\b(USD|NZD|CNY)\b|\d\s?元|Polar/);
+  });
+}
+
 // Issue #233 — the like control is built hidden; the client shows it once the
 // counter answers (audit/test/like-button.test.mjs covers that behaviour).
 test('blog posts: the like block is built hidden', { skip: !hasDist && 'dist/ not built' }, () => {
@@ -395,8 +447,10 @@ const plainText = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 test('terms-of-sale covers both products and limits "no recurring charge" to My AI Team', { skip: !hasDist && 'dist/ not built' }, () => {
   const html = read('terms', 'index.html');
   const sale = plainText(sectionPart(html, 'terms-of-sale', /<h2\b/));
-  assert.match(sale, /My AI Team/);
-  assert.match(sale, /Rewind/);
+  assert.match(sale, /products sold through Polar: My AI Team and Rewind/);
+  assert.doesNotMatch(sale, /The paid products are/);
+  assert.match(sectionPart(html, 'terms-of-sale', /<h2\b/), /href="\/happynotes\/terms\/"/);
+  assert.match(plainText(sectionPart(html, 'refund-policy', /<h2\b/)), /This policy covers My AI Team and Rewind/);
   const mat = plainText(sectionPart(html, 'my-ai-team-terms', /<h[23]\b/));
   assert.match(mat, /one-time Personal Copy purchase/);
   assert.match(mat, /there is no recurring charge/);
