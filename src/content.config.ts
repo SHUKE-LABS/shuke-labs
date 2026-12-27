@@ -23,6 +23,10 @@ const products = defineCollection({
     // The product's own marketing site. When set, cards link there instead of
     // the local /products/<slug> detail page.
     site: z.string().url().optional(),
+    // Where a visitor gets the app (store, web app). When set, these are the
+    // buttons at the top of the detail page and the GitHub button is left out;
+    // the page body can still link the source.
+    get: z.array(z.object({ label: z.string(), href: z.string().url() })).optional(),
     source_available: z.boolean().optional(),
   }),
 });
