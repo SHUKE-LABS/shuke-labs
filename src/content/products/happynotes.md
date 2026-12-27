@@ -1,43 +1,25 @@
 ---
 title: "HappyNotes"
-description: "Your memories deserve better than a platform that can delete them."
-tagline: "17 years of notes. Yours forever."
+description: "A journal that keeps your days and shows you this day in every past year."
+tagline: "A day you write down is a day you keep."
 weight: 5
 group: "app"
 icon_image: "happynotes.svg"
 github: "https://github.com/SHUKE-LABS/HappyNotes"
 ---
 
-**HappyNotes** is a note-taking app built around one constraint: write as fast as you think. No folders to file into, no formatting to fuss over — just a thought, a timestamp, and a place it will never disappear from.
+- See what you wrote on this date, in every past year.
+- Missed a day? Add it later, photos too.
+- Forgot the exact words? Search by meaning.
+- Share a note to Telegram or Mastodon if you like. If they delete it, you still have it.
 
-## Why not just use [existing app]?
+My own notes here go back to 1996. Some of the places I first wrote them are gone. The notes are not. – shuke
 
-The free versions have too many limits. The paid versions lock your notes behind a platform that can sunset, raise prices, or simply decide your export format is no longer a priority. HappyNotes keeps your notes in a format you can always read.
+## Price
 
-## Features
+183 days free, no card. After that, Premium (yearly, renews until you cancel) keeps sync and photo uploads on. Without it you can still write, read and search, and nothing is deleted.
 
-**Write fast**
-- One tap to a new note, anywhere in the app
-- Markdown supported — turn it on per note or as a default
-- Photos upload as Markdown image links; the text is yours even if the image host changes
-
-**Browse naturally**
-- Flip through notes by day, like a paper notebook — go back to any date, forward or back
-- Organize with `#tags` inline; tap a tag to see everything under it
-- Long-press any page title for a tag cloud
-
-**Private by default, public when you want**
-- Each note is private or public, your choice
-- Public notes are discoverable; private notes stay private
-- Photos are always public URLs — don't upload what you wouldn't share
-
-**Sync as backup**
-- Telegram: sync all notes, or filter by visibility or tag, to any channel you own
-- Mastodon: publish public notes as toots; notes over 500 characters become long images automatically
-
-## Privacy
-
-See the [HappyNotes privacy policy](/happynotes/privacy).
+Photos sit on public links that are hard to guess. Keep sensitive ones elsewhere.
 
 ## See it in action
 
@@ -47,12 +29,13 @@ See the [HappyNotes privacy policy](/happynotes/privacy).
   <a href="/images/products/happynotes-tag-cloud.jpg"><img src="/images/products/happynotes-tag-cloud.jpg" alt="HappyNotes tags page listing demo tags such as walks, photography and garden" /></a>
 </div>
 
-## Platforms
+## Get it
 
-Android (APK) · Web
+Google Play · Web · Android APK
 
+- [Get it on Google Play](https://play.google.com/store/apps/details?id=com.shukebeta.happynotes)
 - [Open the web app](https://happynotes.shukebeta.com)
 - [Download the Android APK](https://github.com/SHUKE-LABS/HappyNotes/releases)
 - [Source on GitHub](https://github.com/SHUKE-LABS/HappyNotes)
 
-[Join the Telegram support group](https://t.me/happynotes_support)
+[Privacy policy](/happynotes/privacy/) · [Terms](/happynotes/terms/) · [Telegram support group](https://t.me/happynotes_support)
