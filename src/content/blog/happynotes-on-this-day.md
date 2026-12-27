@@ -52,4 +52,4 @@ HappyNotes runs in the browser at https://happynotes.shukelabs.com. The Android 
 
 This series: 1. On This Day (this piece). 2. Moving thirty years of posts home. 3. Syncing HappyNotes to Telegram and social networks. Parts 2 and 3 come later.
 
-AI note: an AI agent (Claude) wrote the first draft of the Chinese original from my notes, chats and repository records and checked the facts against them, and I edited the final text. The same agent wrote this English version from it.
+How this was written: an AI agent (Claude) wrote the first draft of the Chinese original from my notes, chats and repository records and checked the facts against them, and I edited the final text. The same agent wrote this English version from it.
