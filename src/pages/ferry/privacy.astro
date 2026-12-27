@@ -13,30 +13,10 @@ const lastUpdated = '8 December 2026';
   <Nav />
   <main class="flex-1">
     <article class="mx-auto max-w-3xl px-6 pt-6 pb-12">
-      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink">隐私政策</h1>
-      <p class="mt-2 text-sm text-muted">Last updated: {lastUpdated}</p>
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink">Privacy policy</h1>
+      <p class="mt-2 text-sm text-muted">Last updated: {lastUpdated} · <a class="underline" href="#zh" lang="zh">中文</a></p>
       <div class="prose mt-8">
-        <section lang="zh">
-          <p>
-            Ferry 是一款 iOS VPN 客户端。本政策说明 Ferry 如何处理数据。
-          </p>
-
-          <p>
-            服务器配置文件和本地事件日志仅保留在你的设备上。当你添加或测试服务器时，Ferry 会通过你选择的服务器向测试端点发送一个小型测试请求，并仅在本地记录端点、协议、耗时和结果。
-          </p>
-
-          <p>
-            Ferry 不收集凭据或浏览负载，默认不上传诊断信息。SHUKE LABS 不会出于任何目的向第三方出售、使用或披露用户数据。
-          </p>
-
-          <p>
-            如有隐私问题，请通过<a href={`mailto:${contactEmail}`}>电子邮件联系维护者</a>：{contactEmail}。
-          </p>
-        </section>
-
         <section lang="en">
-          <h2>Privacy policy</h2>
-
           <p>
             Ferry is an iOS VPN client. This policy explains how Ferry handles data.
           </p>
@@ -51,6 +31,25 @@ const lastUpdated = '8 December 2026';
 
           <p>
             For privacy questions, contact the maintainer through <a href={`mailto:${contactEmail}`}>email</a> at {contactEmail}.
+          </p>
+        </section>
+
+        <section id="zh" lang="zh">
+          <h2>隐私政策</h2>
+          <p>
+            Ferry 是一款 iOS VPN 客户端。本政策说明 Ferry 如何处理数据。
+          </p>
+
+          <p>
+            服务器配置文件和本地事件日志仅保留在你的设备上。当你添加或测试服务器时，Ferry 会通过你选择的服务器向测试端点发送一个小型测试请求，并仅在本地记录端点、协议、耗时和结果。
+          </p>
+
+          <p>
+            Ferry 不收集凭据或浏览负载，默认不上传诊断信息。SHUKE LABS 不会出于任何目的向第三方出售、使用或披露用户数据。
+          </p>
+
+          <p>
+            如有隐私问题，请通过<a href={`mailto:${contactEmail}`}>电子邮件联系维护者</a>：{contactEmail}。
           </p>
         </section>
       </div>
