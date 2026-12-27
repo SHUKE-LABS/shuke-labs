@@ -1,0 +1,28 @@
+---
+// A QR code that carries a desktop reader to the app on a phone. It holds
+// https://shukelabs.com/<app>/, never a store address, so a printed or copied
+// code stays valid when a store is added or changes. Shown only where the main
+// pointer is a mouse: a phone cannot scan its own screen.
+// To add an app: serve /<app>/, then put its code at public/images/qr/<app>.svg.
+interface Props {
+  app: string;
+  name: string;
+  lang?: 'en' | 'zh';
+}
+const { app, name, lang = 'en' } = Astro.props;
+const zh = lang === 'zh';
+---
+
+<div class="mt-6 hidden items-center gap-4 pointer-fine:flex" data-download-qr={app}>
+  <img
+    src={`/images/qr/${app}.svg`}
+    alt={zh ? `${name} 下载页二维码` : `QR code for the ${name} download page`}
+    width="112"
+    height="112"
+    class="h-28 w-28 rounded-lg border border-line"
+  />
+  <p class="text-sm text-muted">
+    {zh ? '手机扫码下载' : `Scan with your phone to get ${name}`}<br />
+    <a href={`/${app}/`} class="hover:text-accent transition-colors">shukelabs.com/{app}</a>
+  </p>
+</div>

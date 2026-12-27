@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
+import DownloadQr from '../../components/DownloadQr.astro';
 
 const title = '助听字幕 TalkHelper';
 const description = '离线大字字幕，帮耳背的家人看懂身边的对话。';
@@ -46,6 +47,7 @@ const contactEmail = 'dev@shukelabs.com';
 
         <h2>下载</h2>
         <p>已在 Google Play 上架：<a href="https://play.google.com/store/apps/details?id=com.shukelabs.talkhelper">在 Google Play 下载助听字幕</a>。</p>
+        <DownloadQr app="talkhelper" name="助听字幕" lang="zh" />
 
         <h2>来历</h2>
         <p>

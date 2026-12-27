@@ -1,10 +1,11 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import { readingTime } from '../../lib/readingTime';
 import LikeButton from '../../components/LikeButton.astro';
+import DownloadQr from '../../components/DownloadQr.astro';
 import { englishHref, neighbors, versionHref } from '../../lib/blog';
 
 export async function getStaticPaths() {
@@ -21,6 +22,7 @@ const navLabels = post.data.lang === 'zh'
   : { nav: 'More posts', prev: 'Previous', next: 'Next' };
 const { title, description, pubDate, lang, tags, author, zhVersion } = post.data;
 const { Content } = await render(post);
+const app = post.data.app && (await getEntry(post.data.app));
 
 const zhHref = zhVersion ? versionHref(zhVersion) : null;
 
@@ -112,6 +114,8 @@ const jsonLd = {
       <div class="prose mt-8">
         <Content />
       </div>
+
+      {app?.data.qr && <DownloadQr app={app.id} name={app.data.title} lang={lang} />}
 
       <LikeButton slug={post.id} />
 

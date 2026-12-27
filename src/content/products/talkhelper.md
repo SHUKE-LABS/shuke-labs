@@ -5,6 +5,7 @@ tagline: "Everyone talks as usual. The captions keep up."
 weight: 7
 group: "app"
 icon_image: "talkhelper.svg"
+qr: true
 ---
 
 **TalkHelper** (助听字幕) turns an Android tablet or phone into a caption screen. It listens to nearby Mandarin speech and shows it in very large, high-contrast Chinese text, so an older person with hearing loss can follow a conversation without a hearing aid.

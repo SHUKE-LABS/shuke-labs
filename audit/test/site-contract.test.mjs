@@ -96,7 +96,7 @@ test('removed sales routes absent from dist', { skip: !hasDist && 'dist/ not bui
   }
 });
 
-test('_redirects maps the removed sales paths and the privacy-policy aliases, with and without a trailing slash', () => {
+test('_redirects maps the removed sales paths, the privacy-policy aliases and the QR short address, with and without a trailing slash', () => {
   const lines = read('_redirects')
     .split('\n')
     .filter((l) => l.trim() && !l.trim().startsWith('#'))
@@ -111,6 +111,7 @@ test('_redirects maps the removed sales paths and the privacy-policy aliases, wi
     ['/newwords/privacy-policy', '/newwords/privacy/', '301'],
     ['/ferry/privacy-policy', '/ferry/privacy/', '301'],
     ['/talkhelper/privacy-policy', '/talkhelper/privacy/', '301'],
+    ['/happynotes', '/products/happynotes/', '302'],
   ];
   // Cloudflare Pages matches exactly, so both slash forms need their own rule.
   for (const [path, to, status] of expected) {

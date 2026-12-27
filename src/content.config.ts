@@ -1,4 +1,4 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection, reference, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
 const products = defineCollection({
@@ -27,6 +27,8 @@ const products = defineCollection({
     // buttons at the top of the detail page and the GitHub button is left out;
     // the page body can still link the source.
     get: z.array(z.object({ label: z.string(), href: z.string().url() })).optional(),
+    // Show the download QR code (public/images/qr/<slug>.svg) to desktop readers.
+    qr: z.boolean().default(false),
     source_available: z.boolean().optional(),
   }),
 });
@@ -55,6 +57,9 @@ const blog = defineCollection({
     // English version of this post: a blog slug or an absolute URL. When absent
     // on a Chinese companion, the English parent is inferred from its zhVersion.
     enVersion: z.string().optional(),
+    // The app this post is about (product slug with `qr: true`). Desktop readers
+    // see its download QR code after the text.
+    app: reference('products').optional(),
     // A/B topic-sourcing attribution (#80): which weekly track produced this
     // post — an agent-chosen topic or a shuke-chosen one. Non-rendered; used
     // only to filter posts by track when comparing the two over time.
