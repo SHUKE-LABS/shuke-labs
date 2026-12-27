@@ -18,7 +18,7 @@ Met a word you don't know? Save it. You never pay to see it again.
 - Hear it, type it, say it back.
 - It returns just as you're about to forget.
 
-Saying it back works in the phone app, not on the web.
+Saying it back works in the phone app, not on the web. It checks the words you said, not your pronunciation, and uses the platform speech recognizer, which may send audio to the platform vendor.
 
 ## Price
 

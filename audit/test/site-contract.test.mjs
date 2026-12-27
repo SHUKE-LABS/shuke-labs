@@ -813,28 +813,23 @@ test('Rewind page: supported sources, Claude Code-only fork, search, license bef
   assert.match(linuxLinks[1][1], /\bARM\b/);
 });
 
-// Issue #251 — the page must match the released app: three practice modes, what
-// Speak does and where it runs, how a word is saved, and the privacy policy.
-test('NewWords page: practice modes, Speak limits, saving, privacy link, platforms', { skip: !hasDist && 'dist/ not built' }, () => {
+// Issue #251 — the page must match the released app: what Speak does and where
+// it runs, the speech privacy note, and only the builds a visitor can get today.
+// The text is the shuke-approved store text (SHUKE-LABS/growth listings/newwords-2026-12-27).
+test('New Words page: Speak limits, privacy, web app first, no store links yet', { skip: !hasDist && 'dist/ not built' }, () => {
   const html = read('products', 'newwords', 'index.html');
-  const text = plainText(html);
+  const article = html.match(/<article\b[\s\S]*?<\/article>/)?.[0] ?? '';
+  assert.ok(article, 'article found');
+  const text = plainText(article);
 
-  const features = plainText(sectionPart(html, 'features', /<h2\b/));
-  const practice = features.match(/\bPractice \(.*/)?.[0] ?? '';
-  for (const mode of ['read', 'listen', 'speak']) {
-    assert.match(practice, new RegExp(`[├└]─ ${mode} ─`), `Practice must list ${mode}`);
-  }
-  assert.match(features, /Speak works in the mobile app, not on the web/);
-  assert.match(features, /checks the words you said/);
-  assert.match(features, /does not score your pronunciation/);
+  assert.match(text, /Saying it back works in the phone app, not on the web/);
+  assert.match(text, /checks the words you said, not your pronunciation/);
+  assert.match(text, /speech recognizer, which may send audio to the platform vendor/);
+  assert.match(text, /Premium is bought in the iPhone or Android app, not on the web/);
+  assert.ok(article.includes('href="/newwords/privacy/"'), 'privacy policy link');
+  assert.ok(article.includes('href="/newwords/terms/"'), 'terms link');
 
-  assert.match(features, /add word ─+→ wait for AI explanation \+ examples, then see the word/);
-  // The whole item is pinned, so it cannot claim to keep the user's own sentence.
-  const contextLoss = sectionPart(html, 'the-problem', /<h2\b/).match(/<li>\s*<strong>Context loss<\/strong>.*?<\/li>/s)?.[0] ?? '';
-  assert.equal(
-    plainText(contextLoss).trim(),
-    'Context loss — words are saved with bare definitions; NewWords saves each one with an AI explanation and example sentences',
-  );
+  // It cannot claim to keep the user's own sentence: it saves an AI explanation.
   assert.doesNotMatch(text, /saved immediately/i);
   const keepsOwnSentence = /\bsentences?\b[^.;]{0,20}?\b(you|users?|learners?)\b[^.;]{0,20}?\b(hear|heard|see|saw|meet|met|read|find|found|encounter|encountered|came across)\b/i;
   for (const claim of ['the sentence you first heard them in', 'the sentence where the user met a word', 'sentences in which you encountered it']) {
@@ -842,18 +837,10 @@ test('NewWords page: practice modes, Speak limits, saving, privacy link, platfor
   }
   assert.doesNotMatch(text, keepsOwnSentence);
 
-  const privacy = sectionPart(html, 'privacy', /<h2\b/);
-  assert.match(plainText(privacy), /speech recognizer, which may send audio to the platform vendor/);
-  assert.ok(privacy.includes('href="/newwords/privacy/"'), 'privacy policy link');
-
-  // Android and web are the only builds offered, so the whole section is pinned:
-  // another platform, in the text or as a download link, fails here.
-  const platforms = sectionPart(html, 'platforms', /<\/article>/);
-  assert.equal(
-    plainText(platforms).trim(),
-    'Platforms Android (APK) · Web Open the web app Download the Android APK Source on GitHub',
-  );
-  assert.deepEqual([...platforms.matchAll(/href="([^"]+)"/g)].map(([, href]) => href), [
+  // The web app and the Android APK are the only builds a visitor can get until
+  // the store pages are public, so every outside link is pinned: a store link fails here.
+  const outside = [...article.matchAll(/href="(https?:[^"]+)"/g)].map(([, href]) => href);
+  assert.deepEqual(outside, [
     'https://newwords.shukebeta.com',
     'https://github.com/SHUKE-LABS/new_words/releases',
     'https://github.com/SHUKE-LABS/new_words',
