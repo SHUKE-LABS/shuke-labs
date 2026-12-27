@@ -7,6 +7,7 @@ tags: [happynotes, journal, story]
 author: shuke & 增长 agent
 topicSource: shuke
 app: happynotes
+enVersion: happynotes-on-this-day
 ---
 
 利益相关：文中的 HappyNotes 是我自己做的笔记 app，有付费订阅。
