@@ -7,6 +7,7 @@ lang: en
 tags: [my-ai-team, talk-helper, story]
 author: shuke & Beta
 topicSource: shuke
+app: talkhelper
 zhVersion: talkhelper-birth-zh
 ---
 

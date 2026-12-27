@@ -6,6 +6,7 @@ weight: 5
 group: "app"
 icon_image: "happynotes.svg"
 github: "https://github.com/SHUKE-LABS/HappyNotes"
+qr: true
 get:
   - label: "Get it on Google Play"
     href: "https://play.google.com/store/apps/details?id=com.shukebeta.happynotes"

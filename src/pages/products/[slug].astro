@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import Comments from '../../components/Comments.astro';
+import DownloadQr from '../../components/DownloadQr.astro';
 
 export async function getStaticPaths() {
   // my-ai-team has its own marketing site (mat.shukelabs.com); its card links
@@ -16,7 +17,7 @@ export async function getStaticPaths() {
 }
 
 const { product } = Astro.props;
-const { title, description, tagline, commercial, github, source_available, icon_emoji, icon_image, get } =
+const { title, description, tagline, commercial, github, source_available, icon_emoji, icon_image, get, qr } =
   product.data;
 const { Content } = await render(product);
 ---
@@ -62,6 +63,7 @@ const { Content } = await render(product);
             >
           )}
         </div>
+        {qr && <DownloadQr app={product.id} name={title} />}
       </header>
 
       <div class="prose mt-8">
