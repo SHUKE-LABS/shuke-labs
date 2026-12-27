@@ -96,7 +96,7 @@ test('removed sales routes absent from dist', { skip: !hasDist && 'dist/ not bui
   }
 });
 
-test('_redirects maps the five removed paths, with and without a trailing slash', () => {
+test('_redirects maps the removed sales paths and the privacy-policy aliases, with and without a trailing slash', () => {
   const lines = read('_redirects')
     .split('\n')
     .filter((l) => l.trim() && !l.trim().startsWith('#'))
@@ -107,6 +107,10 @@ test('_redirects maps the five removed paths, with and without a trailing slash'
     ['/products/my-ai-team/how-it-works', 'https://mat.shukelabs.com/', '301'],
     ['/products/my-ai-team/session-modes', 'https://mat.shukelabs.com/#modes', '301'],
     ['/products/my-ai-team/ideas', '/ideas', '301'],
+    ['/happynotes/privacy-policy', '/happynotes/privacy/', '301'],
+    ['/newwords/privacy-policy', '/newwords/privacy/', '301'],
+    ['/ferry/privacy-policy', '/ferry/privacy/', '301'],
+    ['/talkhelper/privacy-policy', '/talkhelper/privacy/', '301'],
   ];
   // Cloudflare Pages matches exactly, so both slash forms need their own rule.
   for (const [path, to, status] of expected) {
@@ -189,6 +193,7 @@ test('privacy policy: links each product policy', { skip: !hasDist && 'dist/ not
   assert.ok(list, 'product policies list found');
   for (const [product, href] of [
     ['HappyNotes', '/happynotes/privacy'],
+    ['New Words', '/newwords/privacy/'],
     ['Ferry', '/ferry/privacy'],
     ['TalkHelper', '/talkhelper/privacy'],
   ]) {
@@ -199,8 +204,12 @@ test('privacy policy: links each product policy', { skip: !hasDist && 'dist/ not
 
 // Issue #247 — a policy edit has to move the date readers see; update it here too.
 test('privacy policies: show the date of their last change', { skip: !hasDist && 'dist/ not built' }, () => {
-  for (const page of [['privacy'], ['happynotes', 'privacy']]) {
-    assert.match(read(...page, 'index.html'), /Last updated: 25 December 2026/, page.join('/'));
+  for (const [page, date] of [
+    [['privacy'], 'Last updated: 27 December 2026'],
+    [['happynotes', 'privacy'], 'Last updated: 25 December 2026'],
+    [['newwords', 'privacy'], 'Last Updated: December 27, 2026'],
+  ]) {
+    assert.ok(read(...page, 'index.html').includes(date), page.join('/'));
   }
 });
 
@@ -262,6 +271,35 @@ for (const [lang, expected] of Object.entries(happyNotesPolicy)) {
     assert.doesNotMatch(section, expected.outdated);
   });
 }
+
+// Issue #284 — the store listings link to this page, so it has to carry the whole policy.
+test('New Words privacy policy: every section and its key statements', { skip: !hasDist && 'dist/ not built' }, () => {
+  const html = read('newwords', 'privacy', 'index.html').replace(/\s+/g, ' ');
+  assert.ok(html.includes('<title>New Words Privacy Policy'), 'page title');
+  for (const [id, heading, ...statements] of [
+    ['information-we-collect', '1. Information We Collect', /Google or Apple sign-in \(optional\)/, /store a refresh token from Apple/, /Vocabulary words you add/],
+    ['how-we-use-information', '2. How We Use Information', /in Discover to other learners of the same language, without your name/],
+    ['data-storage-and-security', '3. Data Storage and Security', /Local Storage \(on your device\)/, /Server Storage \(encrypted and secure\)/],
+    ['third-party-services', '4. Third-Party Services', /AI providers \(OpenAI and OpenRouter\)/, /may send the audio to the platform vendor/, /do not use analytics, advertising, or tracking/],
+    ['ai-content-reports', '5. AI Content Reports', /your mail app sends it from your email address/],
+    ['your-rights', '6. Your Rights', /permanently delete your account, word list, progress, favorites and settings in the app/],
+    ['contact-information', '7. Contact Information', /newwords\.via\.stories@gmail\.com/],
+    ['policy-updates', '8. Policy Updates', /updating the “Last Updated” date/],
+  ]) {
+    const section = html.match(new RegExp(`<section id="${id}"[^>]*>.*?</section>`))?.[0] ?? '';
+    assert.ok(section, `#${id} found`);
+    assert.ok(html.includes(`href="#${id}"`), `contents list links to #${id}`);
+    const text = plainText(section);
+    assert.ok(text.includes(heading), heading);
+    for (const statement of statements) assert.match(text, statement);
+  }
+});
+
+test('no page links to the old New Words policy address', { skip: !hasDist && 'dist/ not built' }, () => {
+  const pages = readdirSync(dist, { recursive: true }).filter((file) => file.endsWith('.html'));
+  assert.ok(pages.length > 0, 'built pages found');
+  for (const page of pages) assert.ok(!read(page).includes('newwords.shukebeta.com/privacy-policy'), page);
+});
 
 // Issues #274, #275 — store forms link to these pages, so each language has to cover every topic alone.
 const happyNotesTerms = {
@@ -353,7 +391,7 @@ const appTerms = [
     app: 'New Words',
     dir: 'newwords',
     languages: newWordsTerms,
-    links: ['https://newwords.shukebeta.com/privacy-policy', '/delete-account/', 'mailto:newwords.via.stories@gmail.com'],
+    links: ['/newwords/privacy/', '/delete-account/', 'mailto:newwords.via.stories@gmail.com'],
   },
 ];
 
@@ -805,7 +843,7 @@ test('NewWords page: practice modes, Speak limits, saving, privacy link, platfor
 
   const privacy = sectionPart(html, 'privacy', /<h2\b/);
   assert.match(plainText(privacy), /speech recognizer, which may send audio to the platform vendor/);
-  assert.ok(privacy.includes('href="https://newwords.shukebeta.com/privacy-policy"'), 'privacy policy link');
+  assert.ok(privacy.includes('href="/newwords/privacy/"'), 'privacy policy link');
 
   // Android and web are the only builds offered, so the whole section is pinned:
   // another platform, in the text or as a download link, fails here.

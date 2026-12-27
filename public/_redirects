@@ -12,3 +12,13 @@
 /products/my-ai-team/session-modes/ https://mat.shukelabs.com/#modes   301
 /products/my-ai-team/ideas          /ideas                             301
 /products/my-ai-team/ideas/         /ideas                             301
+
+# Every app's policy is at /<app>/privacy/; /<app>/privacy-policy leads there (issue #284).
+/happynotes/privacy-policy          /happynotes/privacy/               301
+/happynotes/privacy-policy/         /happynotes/privacy/               301
+/newwords/privacy-policy            /newwords/privacy/                 301
+/newwords/privacy-policy/           /newwords/privacy/                 301
+/ferry/privacy-policy               /ferry/privacy/                    301
+/ferry/privacy-policy/              /ferry/privacy/                    301
+/talkhelper/privacy-policy          /talkhelper/privacy/               301
+/talkhelper/privacy-policy/         /talkhelper/privacy/               301

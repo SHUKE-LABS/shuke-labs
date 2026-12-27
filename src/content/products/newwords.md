@@ -46,7 +46,7 @@ Speak works in the mobile app, not on the web. It checks the words you said; it 
 
 ## Privacy
 
-Speak needs the microphone. It uses the platform speech recognizer, which may send audio to the platform vendor. See the [NewWords privacy policy](https://newwords.shukebeta.com/privacy-policy).
+Speak needs the microphone. It uses the platform speech recognizer, which may send audio to the platform vendor. See the [NewWords privacy policy](/newwords/privacy/).
 
 ## See it in action
 
