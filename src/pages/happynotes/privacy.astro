@@ -13,92 +13,10 @@ const lastUpdated = '25 December 2026';
   <Nav />
   <main class="flex-1">
     <article class="mx-auto max-w-3xl px-6 pt-6 pb-12">
-      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink">隐私政策</h1>
-      <p class="mt-2 text-sm text-muted">Last updated: {lastUpdated}</p>
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink">Privacy policy</h1>
+      <p class="mt-2 text-sm text-muted">Last updated: {lastUpdated} · <a class="underline" href="#zh" lang="zh">中文</a></p>
       <div class="prose mt-8">
-        <section lang="zh">
-          <p>
-            本隐私政策适用于 HappyNotes 的 Android、iOS 与 Web 应用及其 API。我们只为提供、维护和保护 HappyNotes 处理下列信息；不出售个人信息，也不在应用中加入广告、第三方分析或崩溃分析 SDK。
-          </p>
-
-          <h2>我们处理哪些信息</h2>
-          <ul>
-            <li>
-              <strong>账户和登录：</strong>用户名、电子邮件地址、头像地址、账户创建时间、验证状态，以及密码登录所需的认证信息。头像地址可能是由电子邮件哈希生成的 Gravatar 链接；我们保存该地址，但应用不会加载这张图片。Google 登录是可选的；若你选择它，我们会收到 Google 账户标识、电子邮件地址及 Google 是否已验证该邮箱，并用它们创建或关联 HappyNotes 账户。在 iOS 上，通过 Apple 登录同样是可选的；若你选择它，我们会收到 Apple 账户标识、电子邮件地址（可能是 Apple 的私密转发地址）及 Apple 是否已验证该邮箱，用它们创建或关联账户，并保存该账户标识和 Apple 签发的刷新令牌（refresh token）。
-            </li>
-            <li>
-              <strong>电子邮件：</strong>你登录后请求验证邮箱时，HappyNotes 会发送验证邮件；有人在重置密码时填写你账户的邮箱地址，HappyNotes 会发送密码重置邮件。如果账户没有密码，这封邮件只说明该账户的登录方式，不含链接。这些邮件通过 Resend 发送，Resend 会收到你的电子邮件地址和邮件内容，包括其中的一次性链接（如有）。对每封邮件，HappyNotes 会保存该地址、链接令牌的哈希（如有）和时间戳，不保存令牌本身；这些记录会随账户一起删除。
-            </li>
-            <li>
-              <strong>笔记：</strong>笔记正文、Markdown 设置、标签、创建/修改/删除时间、公开或私密状态，以及用于记录同步结果的第三方帖子或消息编号。公开笔记可以被公开读取；私密笔记只通过需要登录的功能提供。
-            </li>
-            <li>
-              <strong>图片：</strong>你主动上传的图片会交给 HappyNotes 的图片上传服务处理，并生成图片链接。图片链接始终是公开 URL，与笔记是否设为私密无关；请勿上传你不愿公开的图片。
-            </li>
-            <li>
-              <strong>关联服务设置：</strong>只有在你主动关联账户后，HappyNotes 才会为同步或导入处理 Telegram、Mastodon、饭否或 Ember 的账户设置、授权信息和同步目标。
-            </li>
-            <li>
-              <strong>历史导入：</strong>只有在你主动发起时，导入才会运行。HappyNotes 会从你已关联的饭否或 Mastodon 账户读取帖子和照片，并保存为私密笔记；同时保存一条导入任务记录，包括来源、账户、进度和最近一次错误。照片会重新托管到 HappyNotes 的图片服务；即使笔记是私密的，照片链接仍是公开 URL。
-            </li>
-            <li>
-              <strong>搜索数据：</strong>若部署启用了语义搜索，笔记文本会送到我们自托管的 embedding 模型，生成用于搜索的向量，并留在我们控制的搜索基础设施中。笔记文本不会发送给第三方 AI 服务；语义搜索也可能被关闭，此时使用关键词搜索。
-            </li>
-            <li>
-              <strong>诊断信息：</strong>应用和 API 会发送运行诊断到我们在新西兰家庭服务器上自托管的 Seq。应用日志可能带有日志消息、错误、堆栈、应用版本、平台和构建模式；API 还记录客户端平台、版本、构建号、请求方法、路径和响应状态。
-            </li>
-            <li>
-              <strong>设备上的数据：</strong>应用可能在你的设备上保存登录令牌、设置和用于快速显示的笔记缓存。它们属于应用本地数据，不是额外的服务器账户记录。
-            </li>
-            <li>
-              <strong>API 密钥：</strong>如果你创建 API 密钥，HappyNotes 会保存其名称、前缀、密钥的 SHA-256 哈希，以及创建、最后使用和撤销时间；完整密钥只在创建时返回。
-            </li>
-            <li>
-              <strong>订阅（如已启用）：</strong>Apple 或 Google Play 会处理购买；HappyNotes 只用商店返回的信息验证权益，并保存购买身份的哈希，不保存原始购买令牌。
-            </li>
-          </ul>
-
-          <h2>我们如何使用这些信息</h2>
-          <p>
-            我们使用这些信息来创建和验证账户、保存和显示笔记、提供标签与搜索、生成公开笔记链接、执行你选择的同步和导入、验证订阅权益、排查故障、维护服务，以及从备份恢复服务。只有在你关联相应账户并开启同步后，笔记才会发送到 Telegram、Mastodon、饭否或 Ember。
-          </p>
-
-          <h2>公开笔记和第三方服务</h2>
-          <p>
-            公开笔记会出现在 HappyNotes 的公开笔记列表中，也可由拥有链接的人读取。将笔记同步或发布到第三方服务后，副本受该服务自己的隐私政策和保留规则约束；删除 HappyNotes 账户不会自动删除已经发布到这些服务的副本。
-          </p>
-          <p>
-            HappyNotes API 运行在 RackNerd VPS 上并位于 Cloudflare 后方。图片上传和图片托管使用 Microsoft Azure。Cloudflare、RackNerd、Microsoft Azure、Resend、Google、Apple 以及你选择连接的同步服务，可能按各自的服务条款处理为提供服务所需的技术数据。
-          </p>
-
-          <h2>存储地点和保留期限</h2>
-          <p>
-            API 数据库的每日转储保留 30 天：副本存放在悉尼的 Oracle Cloud 主机以及新西兰的家庭服务器。Seq 诊断存放在新西兰家庭服务器。我们不会在本页为运行日志承诺一个未经确认的固定保留期限；第三方服务上的公开副本按其规则保留。
-          </p>
-
-          <h2>删除账户</h2>
-          <p>
-            你可以在应用内删除账户。确认后，账户及其所有笔记会立即删除；数据库备份中的副本会在最多 30 天内随备份到期而消失。已经发布到 Telegram、Mastodon、饭否或 Ember 等服务的副本，需要你按照相应服务的功能另行删除。
-          </p>
-          <p>
-            你上传的图片（包括导入时重新托管的照片）会在后台删除，约在账户删除一小时后开始。只有仅由你的账户上传、且没有出现在其他用户笔记中的图片才会删除。2026 年 12 月 25 日之前上传的图片会保留，因为当时图片存储没有记录上传者。图片删除后，共享缓存中的副本在约 9 天内仍可能加载；已经加载过该图片的浏览器可能会更久地保留自己的副本。图片删除后，我们的备份中还会保留一份副本，最多 30 天，与数据库备份相同。
-          </p>
-          <p>
-            如果你曾通过 Apple 登录，删除账户时 HappyNotes 会请求 Apple 撤销已保存的刷新令牌，但不保证撤销成功；撤销失败不会阻止账户删除。
-          </p>
-
-          <h2>儿童</h2>
-          <p>HappyNotes 不面向 13 岁以下儿童。我们不会有意邀请 13 岁以下儿童注册或使用本服务。</p>
-
-          <h2>联系我们</h2>
-          <p>
-            如对隐私有疑问，请通过<a href={`mailto:${contactEmail}`}>电子邮件联系我们</a>：{contactEmail}。
-          </p>
-        </section>
-
         <section lang="en">
-          <h2>Privacy policy</h2>
-
           <p>
             This policy covers the HappyNotes Android, iOS, and web apps and their API. We process the information below to provide, maintain, and protect HappyNotes. We do not sell personal information, and the app contains no advertising, third-party analytics, or crash-reporting SDK.
           </p>
@@ -175,6 +93,87 @@ const lastUpdated = '25 December 2026';
           <h2>Contact</h2>
           <p>
             For privacy questions, contact us by <a href={`mailto:${contactEmail}`}>email</a> at {contactEmail}.
+          </p>
+        </section>
+
+        <section id="zh" lang="zh">
+          <h2>隐私政策</h2>
+          <p>
+            本隐私政策适用于 HappyNotes 的 Android、iOS 与 Web 应用及其 API。我们只为提供、维护和保护 HappyNotes 处理下列信息；不出售个人信息，也不在应用中加入广告、第三方分析或崩溃分析 SDK。
+          </p>
+
+          <h2>我们处理哪些信息</h2>
+          <ul>
+            <li>
+              <strong>账户和登录：</strong>用户名、电子邮件地址、头像地址、账户创建时间、验证状态，以及密码登录所需的认证信息。头像地址可能是由电子邮件哈希生成的 Gravatar 链接；我们保存该地址，但应用不会加载这张图片。Google 登录是可选的；若你选择它，我们会收到 Google 账户标识、电子邮件地址及 Google 是否已验证该邮箱，并用它们创建或关联 HappyNotes 账户。在 iOS 上，通过 Apple 登录同样是可选的；若你选择它，我们会收到 Apple 账户标识、电子邮件地址（可能是 Apple 的私密转发地址）及 Apple 是否已验证该邮箱，用它们创建或关联账户，并保存该账户标识和 Apple 签发的刷新令牌（refresh token）。
+            </li>
+            <li>
+              <strong>电子邮件：</strong>你登录后请求验证邮箱时，HappyNotes 会发送验证邮件；有人在重置密码时填写你账户的邮箱地址，HappyNotes 会发送密码重置邮件。如果账户没有密码，这封邮件只说明该账户的登录方式，不含链接。这些邮件通过 Resend 发送，Resend 会收到你的电子邮件地址和邮件内容，包括其中的一次性链接（如有）。对每封邮件，HappyNotes 会保存该地址、链接令牌的哈希（如有）和时间戳，不保存令牌本身；这些记录会随账户一起删除。
+            </li>
+            <li>
+              <strong>笔记：</strong>笔记正文、Markdown 设置、标签、创建/修改/删除时间、公开或私密状态，以及用于记录同步结果的第三方帖子或消息编号。公开笔记可以被公开读取；私密笔记只通过需要登录的功能提供。
+            </li>
+            <li>
+              <strong>图片：</strong>你主动上传的图片会交给 HappyNotes 的图片上传服务处理，并生成图片链接。图片链接始终是公开 URL，与笔记是否设为私密无关；请勿上传你不愿公开的图片。
+            </li>
+            <li>
+              <strong>关联服务设置：</strong>只有在你主动关联账户后，HappyNotes 才会为同步或导入处理 Telegram、Mastodon、饭否或 Ember 的账户设置、授权信息和同步目标。
+            </li>
+            <li>
+              <strong>历史导入：</strong>只有在你主动发起时，导入才会运行。HappyNotes 会从你已关联的饭否或 Mastodon 账户读取帖子和照片，并保存为私密笔记；同时保存一条导入任务记录，包括来源、账户、进度和最近一次错误。照片会重新托管到 HappyNotes 的图片服务；即使笔记是私密的，照片链接仍是公开 URL。
+            </li>
+            <li>
+              <strong>搜索数据：</strong>若部署启用了语义搜索，笔记文本会送到我们自托管的 embedding 模型，生成用于搜索的向量，并留在我们控制的搜索基础设施中。笔记文本不会发送给第三方 AI 服务；语义搜索也可能被关闭，此时使用关键词搜索。
+            </li>
+            <li>
+              <strong>诊断信息：</strong>应用和 API 会发送运行诊断到我们在新西兰家庭服务器上自托管的 Seq。应用日志可能带有日志消息、错误、堆栈、应用版本、平台和构建模式；API 还记录客户端平台、版本、构建号、请求方法、路径和响应状态。
+            </li>
+            <li>
+              <strong>设备上的数据：</strong>应用可能在你的设备上保存登录令牌、设置和用于快速显示的笔记缓存。它们属于应用本地数据，不是额外的服务器账户记录。
+            </li>
+            <li>
+              <strong>API 密钥：</strong>如果你创建 API 密钥，HappyNotes 会保存其名称、前缀、密钥的 SHA-256 哈希，以及创建、最后使用和撤销时间；完整密钥只在创建时返回。
+            </li>
+            <li>
+              <strong>订阅（如已启用）：</strong>Apple 或 Google Play 会处理购买；HappyNotes 只用商店返回的信息验证权益，并保存购买身份的哈希，不保存原始购买令牌。
+            </li>
+          </ul>
+
+          <h2>我们如何使用这些信息</h2>
+          <p>
+            我们使用这些信息来创建和验证账户、保存和显示笔记、提供标签与搜索、生成公开笔记链接、执行你选择的同步和导入、验证订阅权益、排查故障、维护服务，以及从备份恢复服务。只有在你关联相应账户并开启同步后，笔记才会发送到 Telegram、Mastodon、饭否或 Ember。
+          </p>
+
+          <h2>公开笔记和第三方服务</h2>
+          <p>
+            公开笔记会出现在 HappyNotes 的公开笔记列表中，也可由拥有链接的人读取。将笔记同步或发布到第三方服务后，副本受该服务自己的隐私政策和保留规则约束；删除 HappyNotes 账户不会自动删除已经发布到这些服务的副本。
+          </p>
+          <p>
+            HappyNotes API 运行在 RackNerd VPS 上并位于 Cloudflare 后方。图片上传和图片托管使用 Microsoft Azure。Cloudflare、RackNerd、Microsoft Azure、Resend、Google、Apple 以及你选择连接的同步服务，可能按各自的服务条款处理为提供服务所需的技术数据。
+          </p>
+
+          <h2>存储地点和保留期限</h2>
+          <p>
+            API 数据库的每日转储保留 30 天：副本存放在悉尼的 Oracle Cloud 主机以及新西兰的家庭服务器。Seq 诊断存放在新西兰家庭服务器。我们不会在本页为运行日志承诺一个未经确认的固定保留期限；第三方服务上的公开副本按其规则保留。
+          </p>
+
+          <h2>删除账户</h2>
+          <p>
+            你可以在应用内删除账户。确认后，账户及其所有笔记会立即删除；数据库备份中的副本会在最多 30 天内随备份到期而消失。已经发布到 Telegram、Mastodon、饭否或 Ember 等服务的副本，需要你按照相应服务的功能另行删除。
+          </p>
+          <p>
+            你上传的图片（包括导入时重新托管的照片）会在后台删除，约在账户删除一小时后开始。只有仅由你的账户上传、且没有出现在其他用户笔记中的图片才会删除。2026 年 12 月 25 日之前上传的图片会保留，因为当时图片存储没有记录上传者。图片删除后，共享缓存中的副本在约 9 天内仍可能加载；已经加载过该图片的浏览器可能会更久地保留自己的副本。图片删除后，我们的备份中还会保留一份副本，最多 30 天，与数据库备份相同。
+          </p>
+          <p>
+            如果你曾通过 Apple 登录，删除账户时 HappyNotes 会请求 Apple 撤销已保存的刷新令牌，但不保证撤销成功；撤销失败不会阻止账户删除。
+          </p>
+
+          <h2>儿童</h2>
+          <p>HappyNotes 不面向 13 岁以下儿童。我们不会有意邀请 13 岁以下儿童注册或使用本服务。</p>
+
+          <h2>联系我们</h2>
+          <p>
+            如对隐私有疑问，请通过<a href={`mailto:${contactEmail}`}>电子邮件联系我们</a>：{contactEmail}。
           </p>
         </section>
       </div>
