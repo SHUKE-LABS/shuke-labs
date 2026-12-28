@@ -1,0 +1,95 @@
+{
+  "checked": "2026-12-29",
+  "checkedLabel": "29 December 2026",
+  "note": "Every fact below was read on the maker's own site or its US App Store page on the date in `checked`. To recheck: open each source, change what moved, update `checked` and `checkedLabel`. Drop a claim you cannot confirm; never use a review site or a reviewer as a source.",
+  "ours": {
+    "name": "New Words",
+    "url": "/products/newwords/",
+    "ownWords": "Yes. Type any word you met anywhere.",
+    "free": "500 words, no time limit. Every saved word stays free to see.",
+    "paid": "$1.99 a month or $19.99 a year, in the iPhone and Android apps. Neither store page is public yet, and the web app has no purchase, so today you can only use the free 500.",
+    "platforms": "Web now. Android as an APK from GitHub. iPhone and Google Play in review.",
+    "story": "Each word is explained in your own language with examples, then turns up in a short story written from your recent words. You can listen to the story, type the missing word, or (in the phone app) say the sentence back. Words come back for review just before you would forget them.",
+    "limits": "It needs an account and an internet connection. AI writes the explanations and stories and can get them wrong. Other learners can read your stories in Discover, without your name.",
+    "sources": [
+      "https://shukelabs.com/products/newwords/",
+      "Google Play Console subscription prices for com.shukebeta.newwords (US), read 2026-12-29"
+    ]
+  },
+  "apps": [
+    {
+      "name": "Storyling",
+      "url": "https://www.storyling.ai/",
+      "ownWords": "Yes. Paste in your words or snap a photo of a page, and it writes a story from them.",
+      "free": "3 stories, no card.",
+      "paid": "Premium $9.99 a month or $69 a year, with a 7-day trial.",
+      "platforms": "Web. No store app found.",
+      "betterIf": "It is the closest to New Words. Pick it if you want stories from your own word list, on the web, and can pay today.",
+      "sources": ["https://www.storyling.ai/"]
+    },
+    {
+      "name": "Langua",
+      "url": "https://languatalk.com/try-langua",
+      "ownWords": "Yes. Saved words feed its stories, and you can import word lists from outside.",
+      "free": "One conversation, then a 5- or 7-day trial that needs a card.",
+      "paid": "$19.99 or $29.99 a month; $149.99 or $199.99 a year (App Store).",
+      "platforms": "Web, iPhone, Android.",
+      "betterIf": "Pick it if you mainly want conversation practice, with your saved words in its stories.",
+      "sources": [
+        "https://languatalk.com/try-langua",
+        "https://support.languatalk.com/article/152-see-the-latest-updates-on-langua",
+        "https://apps.apple.com/us/app/langua-ai-language-learning/id6737520234"
+      ]
+    },
+    {
+      "name": "LingQ",
+      "url": "https://www.lingq.com/",
+      "ownWords": "From texts. You save words by highlighting them in lessons you read or import.",
+      "free": "20 saved words, 5 imported lessons.",
+      "paid": "Premium $14.99 a month or $119.99 a year; Premium Plus $29.99 or $239.99.",
+      "platforms": "Web, iPhone, Android, browser extension.",
+      "betterIf": "Pick it if you learn by reading a lot: a large library of lessons, plus your own imports.",
+      "sources": ["https://www.lingq.com/", "https://www.lingq.com/en/signup/"]
+    },
+    {
+      "name": "Readlang",
+      "url": "https://readlang.com/",
+      "ownWords": "From texts. Every word you look up while reading is saved for flashcards, from web pages or texts you upload.",
+      "free": "Unlimited single-word translations, 10 phrase translations a day.",
+      "paid": "$6 a month or $48 a year on the web ($6.99 or $49.99 in the iPhone app); Premium Plus $15 or $120.",
+      "platforms": "Web, Chrome extension, iPhone. Android through the web app.",
+      "betterIf": "Pick it if you read on the web: look a word up on any page and it is already saved.",
+      "sources": ["https://readlang.com/", "https://readlang.com/pricing", "https://apps.apple.com/app/id6820001294"]
+    },
+    {
+      "name": "Capecho",
+      "url": "https://capecho.com/",
+      "ownWords": "Yes. Capture a word from anything on your Mac screen, with the sentence you met it in.",
+      "free": "Unlimited saved words, 10 in-context explanations a day.",
+      "paid": "Pro $6 a month or $48 a year.",
+      "platforms": "Mac to capture, iPhone to review. Android and Windows are marked \"Soon\".",
+      "betterIf": "Pick it if you read on a Mac and want every word kept with its sentence, free and unlimited.",
+      "sources": ["https://capecho.com/", "https://capecho.com/pricing"]
+    },
+    {
+      "name": "WordUp",
+      "url": "https://www.wordupapp.co/",
+      "ownWords": "Yes. Its support page says you can add any custom word.",
+      "free": "A free version; its pages do not say what it includes.",
+      "paid": "On the App Store: Standard $7.99 a month or $79.99 a year; Pro $9.99 or $10.99 a month, $49 a year.",
+      "platforms": "iPhone, Android, web.",
+      "betterIf": "Pick it if you want a free version on iPhone, Android and the web, with custom words beside the app's own.",
+      "sources": ["https://www.wordupapp.co/support", "https://apps.apple.com/us/app/wordup-vocabulary-builder/id1365078730"]
+    },
+    {
+      "name": "Readle",
+      "url": "https://readle-app.com/en/",
+      "ownWords": "No. You save words by tapping them in Readle's own stories.",
+      "free": "A 7-day trial.",
+      "paid": "$14.99 a month or $69.99 a year (App Store).",
+      "platforms": "iPhone, Android, Mac, web.",
+      "betterIf": "Pick it if you are happy to learn only from its ready-made stories.",
+      "sources": ["https://readle-app.com/en/", "https://apps.apple.com/us/app/readle-learn-languages-daily/id1574889455"]
+    }
+  ]
+}
