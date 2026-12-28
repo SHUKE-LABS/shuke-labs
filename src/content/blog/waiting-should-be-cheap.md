@@ -1,6 +1,6 @@
 ---
 title: "Waiting Should Be Cheap"
-description: "116 helper processes held 7.3 GB on one host. None of them leaked. Each had loaded about 63 MB of code, mostly in order to sleep."
+description: "116 helper processes held 7.3 GB on one host. None of them leaked. Each paid about 63 MB for a runtime it mostly did not use while it waited."
 pubDate: 2026-12-29
 project: my-ai-team
 lang: en
@@ -52,7 +52,7 @@ The supervisor change covers Linux under tmux. On macOS, on Windows and under th
 
 The PR merged on December 25, 2026. For this post I measured the same host again on December 28, expecting a small number. The helpers still held 3.4 GB.
 
-They fell into two groups with nothing in between. 48 supervisors and watchdogs were still heavy, at 59 to 66 MB each, and accounted for 3.1 GB. The other 41 held about 8.5 MB each. Every heavy one had started by 21:05 UTC on December 25. Everything started after that was light.
+Four `bg-run` monitors held 10 MB between them. The supervisors and watchdogs fell into two groups with nothing in between. 48 were still heavy, at 59 to 66 MB each, and accounted for 3.1 GB. The other 41 held about 8.5 MB each. Every heavy one had started by 21:05 UTC on December 25. Everything started after that was light.
 
 Some of the heavy ones had started hours after the merge. A merge does not update an installed copy, and an update does not shrink a process that is already running. Those 48 will stay heavy until their sessions restart.
 
