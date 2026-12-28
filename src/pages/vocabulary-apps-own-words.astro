@@ -13,8 +13,8 @@ const rows = [
   ['Free', 'free'],
   ['Paid (USD)', 'paid'],
   ['Platforms', 'platforms'],
-];
-const isUrl = (s) => /^https?:\/\//.test(s);
+] as const;
+const isUrl = (s: string) => /^https?:\/\//.test(s);
 ---
 
 <BaseLayout title={title} description={description}>
