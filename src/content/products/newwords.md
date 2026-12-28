@@ -11,6 +11,8 @@ get:
     href: "https://newwords.shukebeta.com"
 ---
 
+[How it compares with other apps that take your own words](/vocabulary-apps-own-words/)
+
 Met a word you don't know? Save it. You never pay to see it again.
 
 - It's explained in your own language, with examples.

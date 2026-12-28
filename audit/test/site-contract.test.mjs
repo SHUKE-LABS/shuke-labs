@@ -828,6 +828,7 @@ test('New Words page: Speak limits, privacy, web app first, no store links yet',
   assert.match(text, /Premium is bought in the iPhone or Android app, not on the web/);
   assert.ok(article.includes('href="/newwords/privacy/"'), 'privacy policy link');
   assert.ok(article.includes('href="/newwords/terms/"'), 'terms link');
+  assert.ok(article.includes('href="/vocabulary-apps-own-words/"'), 'link to the own-words comparison');
 
   // It cannot claim to keep the user's own sentence: it saves an AI explanation.
   assert.doesNotMatch(text, /saved immediately/i);
