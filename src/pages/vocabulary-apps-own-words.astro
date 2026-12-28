@@ -1,0 +1,98 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import data from '../data/own-words-apps.json';
+
+// Every fact comes from ../data/own-words-apps.json; a recheck edits that file only.
+const title = 'Vocabulary apps that let you add your own words';
+const description = `Which vocabulary apps let you save words you met elsewhere, what is free and what it costs. Checked ${data.checkedLabel}.`;
+const webApp = 'https://newwords.shukebeta.com';
+const rows = [
+  ['Your own words', 'ownWords'],
+  ['Free', 'free'],
+  ['Paid (USD)', 'paid'],
+  ['Platforms', 'platforms'],
+] as const;
+const isUrl = (s: string) => /^https?:\/\//.test(s);
+---
+
+<BaseLayout title={title} description={description}>
+  <Nav />
+  <main class="flex-1">
+    <article class="mx-auto max-w-3xl px-6 pt-6 pb-12">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-ink">{title}</h1>
+      <p class="mt-2 text-sm text-muted">Checked {data.checkedLabel} · by SHUKE Labs, who make New Words</p>
+
+      <div class="prose mt-8">
+        <p>
+          We make <a href={data.ours.url}>New Words</a>, one of the apps on this page, so read it with that in mind.
+          Some people want a vocabulary app for the words they meet in books, shows and chats, not the app's own list.
+          Many apps only teach words from their own lessons. Six of the seven others below let you keep your own in
+          some way; one does not, and we say which. Prices and features were read on each maker's site or App Store page on
+          {' '}{data.checkedLabel}; prices are in US dollars and can change.
+        </p>
+
+        <h2 id="new-words">New Words (ours)</h2>
+        <p>{data.ours.story}</p>
+        <dl class="own-words">
+          {rows.map(([label, key]) => (<><dt>{label}</dt><dd>{data.ours[key]}</dd></>))}
+        </dl>
+        <p>{data.ours.limits}</p>
+        <p>
+          <a href={webApp} target="_blank" rel="noopener" class="own-words-button">Open the web app</a>
+        </p>
+
+        <h2 id="others">The others</h2>
+        {data.apps.map((app) => (
+          <section>
+            <h3><a href={app.url} target="_blank" rel="noopener">{app.name}</a></h3>
+            <dl class="own-words">
+              {rows.map(([label, key]) => (<><dt>{label}</dt><dd>{app[key]}</dd></>))}
+            </dl>
+            <p>{app.betterIf}</p>
+          </section>
+        ))}
+
+        <h2 id="sources">Sources</h2>
+        <ul>
+          {[data.ours, ...data.apps].map((app) => (
+            <li>
+              {app.name}:{' '}
+              {app.sources.map((s, i) => (<>{i > 0 && ', '}{isUrl(s) ? <a href={s} target="_blank" rel="noopener">{s.replace(/^https?:\/\//, '')}</a> : s}</>))}
+            </li>
+          ))}
+        </ul>
+        <p>Spotted something out of date? Tell us at <a href="mailto:contact@shukelabs.com">contact@shukelabs.com</a>.</p>
+      </div>
+    </article>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .own-words {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, max-content) 1fr;
+    gap: 0.35rem 1rem;
+    margin: 0.75rem 0 1rem;
+  }
+  .own-words dt {
+    font-weight: 600;
+  }
+  .own-words dd {
+    margin: 0;
+  }
+  .own-words-button {
+    display: inline-flex;
+    border-radius: 0.5rem;
+    background: var(--color-accent);
+    color: white !important;
+    text-decoration: none !important;
+    padding: 0.4rem 0.9rem;
+    font-weight: 500;
+  }
+  .own-words-button:hover {
+    background: var(--color-accent-hover);
+  }
+</style>

@@ -847,6 +847,30 @@ test('New Words page: Speak limits, privacy, web app first, no store links yet',
   ]);
 });
 
+// The own-words comparison is built from one data file so a recheck edits only
+// that file. Every app must carry a source, every source link must be on the
+// page, and the page must say up front that we make New Words.
+test('own-words comparison: built from its data file, sourced, discloses that New Words is ours', { skip: !hasDist && 'dist/ not built' }, () => {
+  const data = JSON.parse(readFileSync(join(root, 'src', 'data', 'own-words-apps.json'), 'utf8'));
+  assert.match(data.checked, /^\d{4}-\d{2}-\d{2}$/);
+  const html = read('vocabulary-apps-own-words', 'index.html');
+  const article = html.match(/<article\b[\s\S]*?<\/article>/)?.[0] ?? '';
+  const text = plainText(article);
+
+  assert.match(text.slice(0, 400), /We make New Words/);
+  assert.ok(text.includes(`Checked ${data.checkedLabel}`), 'read date shown');
+  for (const app of [data.ours, ...data.apps]) {
+    assert.ok(app.sources.length > 0, `${app.name} has a source`);
+    assert.ok(text.includes(app.name), `${app.name} on the page`);
+    for (const src of app.sources.filter((s) => /^https?:/.test(s))) {
+      assert.ok(article.includes(`href="${src}"`), `source link ${src}`);
+    }
+  }
+  // One way in for New Words until its store pages are public: the web app.
+  assert.ok(article.includes('href="https://newwords.shukebeta.com"'), 'web app button');
+  assert.doesNotMatch(article, /play\.google\.com\/store\/apps\/details\?id=com\.shukebeta\.newwords|apps\.apple\.com\/[^"]*new-words/i);
+});
+
 // Issue #248 — the header is sticky, so the page needs a scroll offset taller
 // than it, or an in-page link leaves its heading hidden behind the header.
 test('in-page links: the scroll offset clears the sticky header', { skip: !hasDist && 'dist/ not built' }, () => {
