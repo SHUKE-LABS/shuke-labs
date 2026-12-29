@@ -6,7 +6,10 @@ weight: 6
 group: "app"
 icon_image: "newwords.svg"
 github: "https://github.com/SHUKE-LABS/new_words"
+qr: true
 get:
+  - label: "Get it on Google Play"
+    href: "https://play.google.com/store/apps/details?id=com.shukebeta.newwords"
   - label: "Open the web app"
     href: "https://newwords.shukebeta.com"
 ---

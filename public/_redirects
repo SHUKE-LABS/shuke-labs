@@ -23,7 +23,9 @@
 /talkhelper/privacy-policy          /talkhelper/privacy/               301
 /talkhelper/privacy-policy/         /talkhelper/privacy/               301
 
-# The app's short address, held in its download QR code (public/images/qr/). Never remove it.
+# Each app's short address, held in its download QR code (public/images/qr/). Never remove it.
 # 302: the page behind it may change, the address may not.
 /happynotes                         /products/happynotes/              302
 /happynotes/                        /products/happynotes/              302
+/newwords                           /products/newwords/                302
+/newwords/                          /products/newwords/                302
