@@ -14,9 +14,11 @@ Disclosure: HappyNotes, the notes app in this piece, is mine. SHUKE LABS, the co
 
 On the morning of 22 October this year, HappyNotes showed me a line I wrote 18 years ago: "In an economy like this, if you don't work hard and take the job seriously, you're asking to be let go."
 
-That was 2008, the financial crisis. I was working at 6.cn, a Chinese video site, living through my first round of layoffs. I wasn't cut, and not long after another company hired me away. Reading it now felt like here we go again, only this time it's AI. Back then good engineers weren't afraid of layoffs. One colleague quietly asked me to put his name on the next list (the severance was decent). A front-end developer we let go was hired back a few months later. Lucky man.
+That was 2008, the financial crisis. I was working at 6.cn, a Chinese video site, living through my first round of layoffs. I wasn't cut, and not long after another company hired me away. Reading it now felt like here we go again, only this time it's AI. Back then good engineers weren't afraid of layoffs. One colleague quietly asked me to put his name on the next list (the severance was decent). A front-end developer we let go was hired back a few months later. Lucky man. In this AI wave, though, even R, the best engineer on the team, doesn't know where Plan B is. This profession is about to be wiped out. I let out a long sigh.
 
-It's a habit now: every day I open HappyNotes and look at Memories first.
+…
+
+It's a habit now: before bed I open HappyNotes, look at Memories first, and only then write down what the day brought and what I thought of it. Even when nothing special happened, I try to find a bright spot. Who says small things mean nothing? A good dish at dinner, a photo snapped on a walk: it's all good material for a note.
 
 ## The days you wrote down
 
