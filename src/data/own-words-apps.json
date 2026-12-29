@@ -7,12 +7,13 @@
     "url": "/products/newwords/",
     "ownWords": "Yes. Type any word you met anywhere.",
     "free": "500 words, no time limit. Every saved word stays free to see.",
-    "paid": "$1.99 a month or $19.99 a year, in the iPhone and Android apps. Neither store page is public yet, and the web app has no purchase, so today you can only use the free 500.",
-    "platforms": "Web now. Android as an APK from GitHub. iPhone and Google Play in review.",
+    "paid": "$1.99 a month or $19.99 a year, in the Android app from Google Play. The web app has no purchase, and the iPhone app is in review.",
+    "platforms": "Web and Android (Google Play). iPhone in review.",
     "story": "Each word is explained in your own language with examples, then turns up in a short story written from your recent words. You can listen to the story, type the missing word, or (in the phone app) say the sentence back. Words come back for review just before you would forget them.",
     "limits": "It needs an account and an internet connection. AI writes the explanations and stories and can get them wrong. Other learners can read your stories in Discover, without your name.",
     "sources": [
       "https://shukelabs.com/products/newwords/",
+      "https://play.google.com/store/apps/details?id=com.shukebeta.newwords",
       "Google Play Console subscription prices for com.shukebeta.newwords (US), read 2026-12-29"
     ]
   },
