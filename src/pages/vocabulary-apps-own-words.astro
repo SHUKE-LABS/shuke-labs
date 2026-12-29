@@ -8,6 +8,7 @@ import data from '../data/own-words-apps.json';
 const title = 'Vocabulary apps that let you add your own words';
 const description = `Which vocabulary apps let you save words you met elsewhere, what is free and what it costs. Checked ${data.checkedLabel}.`;
 const webApp = 'https://newwords.shukebeta.com';
+const googlePlay = 'https://play.google.com/store/apps/details?id=com.shukebeta.newwords';
 const rows = [
   ['Your own words', 'ownWords'],
   ['Free', 'free'],
@@ -40,6 +41,7 @@ const isUrl = (s: string) => /^https?:\/\//.test(s);
         </dl>
         <p>{data.ours.limits}</p>
         <p>
+          <a href={googlePlay} target="_blank" rel="noopener" class="own-words-button">Get it on Google Play</a>{' '}
           <a href={webApp} target="_blank" rel="noopener" class="own-words-button">Open the web app</a>
         </p>
 
