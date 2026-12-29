@@ -96,7 +96,7 @@ test('removed sales routes absent from dist', { skip: !hasDist && 'dist/ not bui
   }
 });
 
-test('_redirects maps the removed sales paths, the privacy-policy aliases and the QR short address, with and without a trailing slash', () => {
+test('_redirects maps the removed sales paths, the privacy-policy aliases and the QR short addresses, with and without a trailing slash', () => {
   const lines = read('_redirects')
     .split('\n')
     .filter((l) => l.trim() && !l.trim().startsWith('#'))
@@ -112,6 +112,7 @@ test('_redirects maps the removed sales paths, the privacy-policy aliases and th
     ['/ferry/privacy-policy', '/ferry/privacy/', '301'],
     ['/talkhelper/privacy-policy', '/talkhelper/privacy/', '301'],
     ['/happynotes', '/products/happynotes/', '302'],
+    ['/newwords', '/products/newwords/', '302'],
   ];
   // Cloudflare Pages matches exactly, so both slash forms need their own rule.
   for (const [path, to, status] of expected) {
@@ -816,7 +817,7 @@ test('Rewind page: supported sources, Claude Code-only fork, search, license bef
 // Issue #251 — the page must match the released app: what Speak does and where
 // it runs, the speech privacy note, and only the builds a visitor can get today.
 // The text is the shuke-approved store text (SHUKE-LABS/growth listings/newwords-2026-12-27).
-test('New Words page: Speak limits, privacy, web app first, no store links yet', { skip: !hasDist && 'dist/ not built' }, () => {
+test('New Words page: Speak limits, privacy, Google Play first, no App Store link yet', { skip: !hasDist && 'dist/ not built' }, () => {
   const html = read('products', 'newwords', 'index.html');
   const article = html.match(/<article\b[\s\S]*?<\/article>/)?.[0] ?? '';
   assert.ok(article, 'article found');
@@ -838,10 +839,11 @@ test('New Words page: Speak limits, privacy, web app first, no store links yet',
   }
   assert.doesNotMatch(text, keepsOwnSentence);
 
-  // The web app and the Android APK are the only builds a visitor can get until
-  // the store pages are public, so every outside link is pinned: a store link fails here.
+  // Every outside link is pinned: on Google Play since 2026-12-30, and no App
+  // Store link until Apple approves the iPhone app.
   const outside = [...article.matchAll(/href="(https?:[^"]+)"/g)].map(([, href]) => href);
   assert.deepEqual(outside, [
+    'https://play.google.com/store/apps/details?id=com.shukebeta.newwords',
     'https://newwords.shukebeta.com',
     'https://github.com/SHUKE-LABS/new_words/releases',
     'https://github.com/SHUKE-LABS/new_words',
@@ -867,9 +869,10 @@ test('own-words comparison: built from its data file, sourced, discloses that Ne
       assert.ok(article.includes(`href="${src}"`), `source link ${src}`);
     }
   }
-  // One way in for New Words until its store pages are public: the web app.
+  // Two ways in for New Words until Apple approves the iPhone app.
+  assert.match(article, /<a href="https:\/\/play\.google\.com\/store\/apps\/details\?id=com\.shukebeta\.newwords"[^>]*class="own-words-button"/, 'Google Play button');
   assert.ok(article.includes('href="https://newwords.shukebeta.com"'), 'web app button');
-  assert.doesNotMatch(article, /play\.google\.com\/store\/apps\/details\?id=com\.shukebeta\.newwords|apps\.apple\.com\/[^"]*new-words/i);
+  assert.doesNotMatch(article, /apps\.apple\.com\/[^"]*new-words/i);
 });
 
 // Issue #248 — the header is sticky, so the page needs a scroll offset taller
