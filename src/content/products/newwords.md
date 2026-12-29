@@ -1,65 +1,47 @@
 ---
-title: "NewWords"
-description: "You save the word. A story appears."
-tagline: "You never forget it."
+title: "New Words"
+description: "Save the words you meet, then read them again in stories made from them."
+tagline: "Keep every word you meet."
 weight: 6
 group: "app"
 icon_image: "newwords.svg"
 github: "https://github.com/SHUKE-LABS/new_words"
+qr: true
+get:
+  - label: "Get it on Google Play"
+    href: "https://play.google.com/store/apps/details?id=com.shukebeta.newwords"
+  - label: "Open the web app"
+    href: "https://newwords.shukebeta.com"
 ---
 
-**NewWords** lets you capture words as you encounter them, review them through spaced repetition, and reinforce them with AI-generated stories — all from a single cross-platform app.
+[How it compares with other apps that take your own words](/vocabulary-apps-own-words/)
 
-## The problem
+Met a word you don't know? Save it. You never pay to see it again.
 
-Generic flashcard apps get three things wrong:
+- It's explained in your own language, with examples.
+- Then it turns up in a short story written from your words.
+- Hear it, type it, say it back.
+- It returns just as you're about to forget.
 
-- **Context loss** — words are saved with bare definitions; NewWords saves each one with an AI explanation and example sentences
-- **Passive review** — fixed schedules drill you on words whether you're about to forget them or not
-- **Isolated drilling** — flash cards don't help a word stick in real language; stories do
+Saying it back works in the phone app, not on the web. It checks the words you said, not your pronunciation, and uses the platform speech recognizer, which may send audio to the platform vendor.
 
-## Features
+## Price
 
-```
-Vocabulary
- ├─ add word ──────────→ wait for AI explanation + examples, then see the word
- ├─ word list ─────────→ paginated list, delete, mark for review
- └─ word detail ───────→ full explanation, TTS pronunciation
+500 words free, no time limit. Premium (monthly or yearly, renews until you cancel) only removes the limit. Your words stay either way. Premium is bought in the iPhone or Android app, not on the web.
 
-Memory (spaced repetition)
- ├─ daily practice ────→ due words surfaced automatically
- └─ review session ────→ mark known/unknown, reschedule accordingly
-
-Stories
- ├─ generate ──────────→ AI writes a short story using your recent words
- ├─ library ───────────→ browse and re-read generated stories
- └─ reading progress ──→ track position across sessions
-
-Practice (switch a story between Read, Listen and Speak)
- ├─ read ──────────────→ sentence-by-sentence playback, tap any sentence
- ├─ listen ────────────→ dictation and fill-in-the-word, with typed answers
- ├─ speak ─────────────→ say the sentence back, see which words matched
- └─ playback options ──→ speed, repeat each sentence, continue to the next
-```
-
-Speak works in the mobile app, not on the web. It checks the words you said; it does not score your pronunciation.
-
-## Privacy
-
-Speak needs the microphone. It uses the platform speech recognizer, which may send audio to the platform vendor. See the [NewWords privacy policy](/newwords/privacy/).
+AI writes the explanations and stories and can be wrong; tap Report if so. Other learners can read your stories in Discover, without your name. Needs an account and internet.
 
 ## See it in action
 
 <div class="shots">
-  <a href="/images/products/newwords-words.jpg"><img src="/images/products/newwords-words.jpg" alt="NewWords vocabulary list showing the saved words wander, curious and bright" /></a>
-  <a href="/images/products/newwords-word.jpg"><img src="/images/products/newwords-word.jpg" alt="NewWords word card for wander with its meaning, an example and the hedgehog mascot" /></a>
-  <a href="/images/products/newwords-stories.jpg"><img src="/images/products/newwords-stories.jpg" alt="NewWords stories page showing two short stories with the words they use" /></a>
+  <a href="/images/products/newwords-explanation.jpg"><img src="/images/products/newwords-explanation.jpg" alt="New Words word page for the Spanish word sobremesa, explained in English with three example sentences" /></a>
+  <a href="/images/products/newwords-story.jpg"><img src="/images/products/newwords-story.jpg" alt="New Words story built from the learner's words, with the explanation of the unsaved word cuaderno and an Add to my words button" /></a>
+  <a href="/images/products/newwords-listen.jpg"><img src="/images/products/newwords-listen.jpg" alt="New Words Listen mode: the learner typed the missing word antojo and got it right" /></a>
 </div>
 
-## Platforms
+## Other ways
 
-Android (APK) · Web
-
-- [Open the web app](https://newwords.shukebeta.com)
 - [Download the Android APK](https://github.com/SHUKE-LABS/new_words/releases)
 - [Source on GitHub](https://github.com/SHUKE-LABS/new_words)
+
+[Privacy policy](/newwords/privacy/) · [Terms](/newwords/terms/)
