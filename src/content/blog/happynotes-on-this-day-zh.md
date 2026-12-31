@@ -51,7 +51,7 @@ HappyFeed 是个挺好的日记 app，我从 2019 年注册账号一直用到 20
 
 HappyNotes 打开网页就能用：https://happynotes.shukelabs.com 。Android 版已经在 [Google Play](https://play.google.com/store/apps/details?id=com.shukebeta.happynotes) 上架，用不了 Google Play 的，可以到 [GitHub](https://github.com/SHUKE-LABS/HappyNotes/releases) 下载 APK。iPhone 版还在等苹果审核，等不及就先把网页添加到主屏幕。新账号免费试用 183 天，不用绑卡。到期不订阅的话，笔记照常能写能看能搜能删，只是社交媒体同步和上传图片功能会停用。还有一句得说在前头：HappyNotes 里有私密笔记，但没有私密图片。谁拿到你上传照片的链接，谁就能访问这张图片。请不要上传隐私照片。
 
-本系列：1.《往昔今日：记下来的日子才真正活过》（本篇）；2.《[我把三十年的帖子搬回了自己家](/blog/happynotes-moving-home-zh/)》，说的是如何把三十年来写的七七八八都搬进 HappyNotes；3.《如何使用 HappyNotes 同步 Telegram 和社交媒体》。第三篇随后发。
+本系列：1.《往昔今日：记下来的日子才真正活过》（本篇）；2.《[我把三十年的帖子搬回了自己家](/blog/happynotes-moving-home-zh/)》，说的是如何把三十年来写的七七八八都搬进 HappyNotes；3.[《HappyNotes 如何做到自动同步 Telegram 和其他社交媒体》](https://shukelabs.com/blog/happynotes-sync-zh/)。
 
 AI 使用声明：本文初稿由 AI agent（Claude）依据我的笔记、聊天记录和仓库记录撰写，事实由 agent 对照记录核对，最终由我编辑定稿。
 
