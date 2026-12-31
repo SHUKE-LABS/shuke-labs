@@ -12,6 +12,7 @@ const products = (await getCollection('products')).sort(
 );
 const devTools = products.filter((p) => p.data.group === 'dev');
 const apps = products.filter((p) => p.data.group === 'app');
+const books = products.filter((p) => p.data.group === 'book');
 
 // Latest-writing teaser: the 3 newest posts across all projects, newest first.
 const latestPosts = visiblePosts(await getCollection('blog'))
@@ -101,6 +102,12 @@ const cloudFeatures = [
         <h2 class="text-sm font-semibold uppercase tracking-wider text-muted">Apps</h2>
         <div class="mt-4 grid gap-4 sm:grid-cols-2">
           {apps.map((product) => <ProductCard product={product} />)}
+        </div>
+      </div>
+      <div class="mt-12">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-muted">Books</h2>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          {books.map((product) => <ProductCard product={product} />)}
         </div>
       </div>
     </section>

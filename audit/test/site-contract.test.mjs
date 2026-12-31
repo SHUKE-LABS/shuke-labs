@@ -540,14 +540,14 @@ function sectionPart(html, id, endTag) {
 }
 const plainText = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
-test('terms-of-sale covers both products and limits "no recurring charge" to My AI Team', { skip: !hasDist && 'dist/ not built' }, () => {
+test('terms-of-sale covers every product and limits "no recurring charge" to My AI Team', { skip: !hasDist && 'dist/ not built' }, () => {
   const html = read('terms', 'index.html');
   const sale = plainText(sectionPart(html, 'terms-of-sale', /<h2\b/));
-  assert.match(sale, /products sold through Polar: My AI Team and Rewind/);
+  assert.match(sale, /products sold through Polar: My AI Team *, Rewind and our e-books/);
   assert.doesNotMatch(sale, /The paid products are/);
   assert.match(sectionPart(html, 'terms-of-sale', /<h2\b/), /href="\/happynotes\/terms\/"/);
   assert.match(sectionPart(html, 'terms-of-sale', /<h2\b/), /href="\/newwords\/terms\/"/);
-  assert.match(plainText(sectionPart(html, 'refund-policy', /<h2\b/)), /This policy covers My AI Team and Rewind/);
+  assert.match(plainText(sectionPart(html, 'refund-policy', /<h2\b/)), /This policy covers My AI Team, Rewind and our e-books/);
   const mat = plainText(sectionPart(html, 'my-ai-team-terms', /<h[23]\b/));
   assert.match(mat, /one-time Personal Copy purchase/);
   assert.match(mat, /there is no recurring charge/);
@@ -580,7 +580,18 @@ test('refund policy states the guarantee for each product', { skip: !hasDist && 
   assert.match(refund, /Rewind: the guarantee covers the first payment of your first Rewind subscription/);
   assert.match(refund, /within 14 days of that payment/);
   assert.match(refund, /Renewals are not refunded/);
+  assert.match(refund, /E-books: request a refund within 14 days of purchase/);
   assert.match(refund, /Nothing here limits rights you have under mandatory law/);
+});
+
+test('Chinese readers: a buy link for each book, its price and the refund policy', { skip: !hasDist && 'dist/ not built' }, () => {
+  const html = read('products', 'chinese-readers', 'index.html');
+  const checkouts = new Set(html.match(/https:\/\/buy\.polar\.sh\/polar_cl_\w+/g));
+  assert.equal(checkouts.size, 2, 'one checkout per book');
+  assert.match(html, /Buy Lu Xun, USD 3\.99/);
+  assert.match(html, /Buy Zhu Ziqing, USD 3\.99/);
+  assert.match(html, /href="\/terms#refund-policy"/);
+  assert.match(read('index.html'), /href="\/products\/chinese-readers"/);
 });
 
 // AC2/AC7 — source-level deletion constraints, enforced on the tree rather
