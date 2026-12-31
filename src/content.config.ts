@@ -9,7 +9,7 @@ const products = defineCollection({
     tagline: z.string().optional(),
     // Homepage ordering + grouping.
     weight: z.number(),
-    group: z.enum(['dev', 'app']),
+    group: z.enum(['dev', 'app', 'book']),
     // Non-fully-public products carry a status badge on their card.
     commercial: z.boolean().default(false),
     // Product pages opt into the generic comments block explicitly. The
