@@ -39,6 +39,6 @@ Each work ends with a vocabulary table, with HSK 3.0 levels, and notes on the hi
 ## Before you buy
 
 - **What you get:** two EPUB files per book, one in Simplified and one in Traditional Chinese. The download is ready as soon as you have paid.
-- **Where it opens:** we have read the books in Apple Books and calibre. We have not tested them on a Kindle.
+- **Where it opens:** we have opened the books in Apple Books and calibre. We have not tested them on a Kindle.
 - **How they were made:** the Chinese originals are in the public domain. The translation, notes and cover pictures were made with AI; David Wei reviewed and edited the translation and the notes.
 - **Not for you?** Ask within 14 days and we refund it, for any reason ([refund policy](/terms#refund-policy)).
