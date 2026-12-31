@@ -19,6 +19,9 @@ const products = defineCollection({
     // Icons: one of an emoji glyph or an SVG in /images.
     icon_emoji: z.string().optional(),
     icon_image: z.string().optional(),
+    // Link-preview picture, 1200x630, as a path under public/. JPEG or PNG:
+    // preview services do not render SVG. Unset uses the site's default.
+    share_image: z.string().startsWith('/images/').optional(),
     github: z.string().url().optional(),
     // The product's own marketing site. When set, cards link there instead of
     // the local /products/<slug> detail page.

@@ -17,12 +17,12 @@ export async function getStaticPaths() {
 }
 
 const { product } = Astro.props;
-const { title, description, tagline, commercial, github, source_available, icon_emoji, icon_image, get, qr } =
+const { title, description, tagline, commercial, github, source_available, icon_emoji, icon_image, share_image, get, qr } =
   product.data;
 const { Content } = await render(product);
 ---
 
-<BaseLayout title={title} description={description}>
+<BaseLayout title={title} description={description} image={share_image}>
   <Nav />
   <main class="flex-1">
     <article class="mx-auto max-w-3xl px-6 pt-6 pb-12">

@@ -5,6 +5,7 @@ tagline: "Pinyin above every character, key words explained on the spot, English
 weight: 20
 group: "book"
 icon_emoji: "📖"
+share_image: "/images/products/chinese-readers-og.jpg"
 get:
   - label: "Buy Lu Xun · USD 3.99"
     href: "https://buy.polar.sh/polar_cl_ke8EmTJCiIpp2rxJZwuHWJLF2gn6vqtOcaH9Q0ynQoR"
